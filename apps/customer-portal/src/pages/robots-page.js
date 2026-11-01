@@ -62,6 +62,7 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
                       <div class="fleet-identity-tags">
                         <span class="fleet-model-pill">${escapeHtml(robot.model || 'SCR Alpha A1')}</span>
                         <span class="fleet-serial-tag" title="Hardware Serial Number">S/N: ${escapeHtml(robot.id)}</span>
+                        ${robot.isSimulated ? '<span class="badge-sim-tag">SIMULATION</span>' : ''}
                       </div>
                       <h2 class="fleet-robot-title">${escapeHtml(robot.name || 'Solar Cleaning Robot')}</h2>
                       <p class="fleet-card-site">

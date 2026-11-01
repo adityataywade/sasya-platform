@@ -1,4 +1,6 @@
-﻿export function renderBottomNav(activeTab) {
+import { simulationService } from '../services/simulation-service.js';
+
+export function renderBottomNav(activeTab) {
   const items = [
     {
       id: 'dashboard',
@@ -25,6 +27,15 @@
       icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
     },
   ];
+
+  if (simulationService.isSimulationEnabled()) {
+    items.push({
+      id: 'simulation',
+      route: 'simulation',
+      label: 'Sim Lab',
+      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>`,
+    });
+  }
 
   return `
     <nav class="bottom-nav" aria-label="Mobile primary navigation">

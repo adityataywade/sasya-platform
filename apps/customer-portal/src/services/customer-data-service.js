@@ -1,5 +1,6 @@
 import { getDatabase, getCurrentFirebaseUser } from '@sasya/firebase-client';
 import { normalizeTelemetryPayload } from './telemetry-service.js';
+import { simulationService } from './simulation-service.js';
 
 async function databaseOrThrow() {
   const [database, user] = await Promise.all([getDatabase(), getCurrentFirebaseUser()]);
@@ -31,19 +32,40 @@ export async function getCustomerProfile() {
 }
 
 export async function getAssignedRobots() {
-  const { database, user } = await databaseOrThrow();
-  const { get, ref } = await import('firebase/database');
-  const accessSnapshot = await get(ref(database, `customerRobotAccess/${user.uid}`));
-  const access = accessSnapshot.val() || {};
-  const ids = Object.entries(access).filter(([, allowed]) => allowed === true).map(([id]) => id);
-  const records = await Promise.all(ids.map(async (robotId) => {
-    const snapshot = await get(ref(database, `robots/${robotId}`));
-    return snapshot.exists() ? { id: robotId, ...snapshot.val() } : null;
-  }));
-  return records.filter(Boolean);
+  let assigned = [];
+  try {
+    const { database, user } = await databaseOrThrow();
+    const { get, ref } = await import('firebase/database');
+    const accessSnapshot = await get(ref(database, `customerRobotAccess/${user.uid}`));
+    const access = accessSnapshot.val() || {};
+    const ids = Object.entries(access).filter(([, allowed]) => allowed === true).map(([id]) => id);
+    const records = await Promise.all(ids.map(async (robotId) => {
+      const snapshot = await get(ref(database, `robots/${robotId}`));
+      return snapshot.exists() ? { id: robotId, ...snapshot.val() } : null;
+    }));
+    assigned = records.filter(Boolean);
+  } catch {
+    // In demo / unauthenticated test mode, fallback to empty assigned list
+    assigned = [];
+  }
+
+  // If Simulation Lab is enabled, include the virtual SCR Alpha A1 robot for founder testing
+  if (simulationService.isSimulationEnabled()) {
+    const simRobot = simulationService.getSimulatedRobotRecord();
+    if (!assigned.some((r) => r.id === simRobot.id)) {
+      assigned.push(simRobot);
+    }
+  }
+
+  return assigned;
 }
 
 export async function subscribeToTelemetry(robotId, onData, onError, robotRecord = null) {
+  // Safety Isolation: Route simulated robot to the Virtual Simulation Service
+  if (robotId === 'SIM-SCR-001' || robotId.startsWith('SIM-')) {
+    return simulationService.subscribeTelemetry(onData);
+  }
+
   const { database } = await databaseOrThrow();
   const { onValue, ref } = await import('firebase/database');
   return onValue(
@@ -57,6 +79,11 @@ export async function subscribeToTelemetry(robotId, onData, onError, robotRecord
 }
 
 export async function getEvents(robotId, limit = 20, endBeforeTimestamp = null) {
+  // Safety Isolation: Return virtual event timeline for simulated equipment
+  if (robotId === 'SIM-SCR-001' || robotId.startsWith('SIM-')) {
+    return simulationService.getEvents(limit);
+  }
+
   const { database } = await databaseOrThrow();
   const { get, endAt, limitToLast, orderByChild, query, ref } = await import('firebase/database');
   let snapshot;

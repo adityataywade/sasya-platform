@@ -9,6 +9,7 @@ import { bindRobotMotionView } from '../components/robot-motion-view.js';
 import { bindControlPanel, resetControllerState } from '../components/control-panel.js';
 import { renderActivity, bindActivityPage } from '../pages/activity-page.js';
 import { renderProfile, bindProfilePage, resetProfilePageState } from '../pages/profile-page.js';
+import { renderSimulationPage, bindSimulationPage } from '../pages/simulation-page.js';
 import { renderNotFound } from '../pages/not-found-page.js';
 
 export async function startCustomerApp(root) {
@@ -97,6 +98,9 @@ export async function startCustomerApp(root) {
       case 'profile':
         content = renderProfile(state.user, state.robots, state.profile);
         break;
+      case 'simulation':
+        content = renderSimulationPage({ user: state.user });
+        break;
       case 'not-found':
       default:
         content = renderNotFound(route.path);
@@ -151,6 +155,9 @@ export async function startCustomerApp(root) {
         render();
       },
     });
+
+    // Wire SCR Alpha A1 simulation lab controls & telemetry subscription
+    bindSimulationPage(root, () => render());
 
     // Wire refresh buttons
     root.querySelector('#dashboard-refresh-action')?.addEventListener('click', () => {

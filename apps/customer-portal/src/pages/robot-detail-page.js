@@ -62,6 +62,20 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
     robot.maintenanceStatus === 'warning' || robot.maintenanceStatus === 'critical';
 
   return `
+    ${
+      robot.isSimulated
+        ? `
+      <aside class="simulation-mode-banner" role="status" aria-label="Simulation Mode Alert">
+        <div class="sim-banner-pill" aria-hidden="true">SIMULATION MODE</div>
+        <div class="sim-banner-content">
+          <strong class="sim-banner-heading">SIMULATION MODE — NO PHYSICAL HARDWARE CONNECTED</strong>
+          <span class="sim-banner-sub">Operating virtual twin for ${escapeHtml(robot.name)}. Commands dispatched here route to the Virtual Firmware Simulator.</span>
+        </div>
+      </aside>
+    `
+        : ''
+    }
+
     <!-- A. Robot Identity Header -->
     <div class="page-intro robot-detail-intro">
       <div class="detail-header-top-nav">
@@ -88,6 +102,7 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
           <div class="detail-meta-pills">
             <span class="fleet-model-pill">${escapeHtml(robot.model || 'SCR Alpha A1')}</span>
             <span class="fleet-serial-tag" title="Verified Hardware Serial">S/N: ${escapeHtml(robot.id)}</span>
+            ${robot.isSimulated ? '<span class="badge-sim-tag">SIMULATION</span>' : ''}
           </div>
           <h1 class="detail-robot-name">${escapeHtml(robot.name || 'Solar Cleaning Robot')}</h1>
           <p class="detail-location-sub">

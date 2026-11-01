@@ -228,7 +228,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
   // 4. Safety Interlock Validation (Strict Conservative Rule)
   // If emergencyStopActive is not explicitly boolean, treat as null (unconfirmed)
   let emergencyStopActive = null;
-  const rawEStop = raw.safety?.emergencyStopActive ?? raw.emergencyStopActive;
+  const rawEStop = raw.safety?.emergencyStopActive ?? raw.emergencyStopActive ?? raw.eStopActive;
   if (typeof rawEStop === 'boolean') {
     emergencyStopActive = rawEStop;
   } else if (rawEStop !== undefined && rawEStop !== null) {
@@ -245,8 +245,8 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
   const hazardIdentified = Boolean(emergencyStopActive === true || obstacleDetected === true);
 
   // 5. Sensor Measurements (Missing values remain null, never 0)
-  const temperatureC = sanitizeNumber(raw.temperatureC ?? raw.temperature_c, -20, 80, warnings, 'temperatureC');
-  const humidityPercent = sanitizeNumber(raw.humidityPercent ?? raw.humidity_percent, 0, 100, warnings, 'humidityPercent');
+  const temperatureC = sanitizeNumber(raw.panelTemperatureC ?? raw.temperatureC ?? raw.temperature_c, -20, 80, warnings, 'temperatureC');
+  const humidityPercent = sanitizeNumber(raw.ambientHumidityPercent ?? raw.humidityPercent ?? raw.humidity_percent, 0, 100, warnings, 'humidityPercent');
   const distanceCm = sanitizeNumber(raw.distanceCm ?? raw.distance_cm, 0, 500, warnings, 'distanceCm');
   const vibrationLevel = sanitizeNumber(raw.vibrationLevel, 0, 1000, warnings, 'vibrationLevel');
   const batteryPercent = sanitizeNumber(raw.batteryPercent, 0, 100, warnings, 'batteryPercent');
@@ -317,7 +317,9 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
     },
     sensors: {
       temperatureC,
+      panelTemperatureC: temperatureC,
       humidityPercent,
+      ambientHumidityPercent: humidityPercent,
       distanceCm,
       vibrationLevel,
       batteryPercent,
@@ -342,6 +344,8 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
     batteryPercent,
     temperatureC,
     humidityPercent,
+    isSimulated: Boolean(raw.isSimulated ?? robot?.isSimulated),
+    simulationSessionId: raw.simulationSessionId || null,
   };
 }
 

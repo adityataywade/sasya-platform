@@ -4500,6 +4500,337 @@ input:focus-visible {
   }
 }
 
+/* ── 15. SCR ALPHA A1 SIMULATION LAB & VIRTUAL DEMONSTRATION ───────── */
+.simulation-mode-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: #1c1917;
+  border: 1.5px solid #f59e0b;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.08);
+}
+
+.sim-banner-pill {
+  background: #f59e0b;
+  color: #1c1917;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.sim-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sim-banner-heading {
+  color: #fef3c7;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sim-banner-sub {
+  color: #d6d3d1;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+.badge-sim-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+  margin-left: var(--space-2);
+}
+
+.sim-section {
+  margin-bottom: var(--space-8);
+}
+
+.sim-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.sim-section-number {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.sim-section-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sim-section-sub {
+  margin: 0 0 var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.sim-twin-wrapper {
+  margin-bottom: var(--space-6);
+}
+
+.sim-cockpit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.sim-panel-card {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.sim-panel-title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.sim-panel-desc {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-5);
+  line-height: 1.5;
+}
+
+.sim-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.sim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.sim-hardware-fault-injection {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sim-fault-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.button-outline-warning {
+  background: transparent;
+  border: 1px solid var(--state-warning-border, #d97706);
+  color: var(--state-warning-text, #b45309);
+}
+
+.button-outline-warning:hover {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.button-outline-success {
+  background: transparent;
+  border: 1px solid var(--state-success-border, #059669);
+  color: var(--state-success-text, #047857);
+}
+
+.button-outline-success:hover {
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.sim-status-card {
+  padding: var(--space-6);
+}
+
+.sim-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.sim-metric-cell {
+  background: var(--bg-canvas, #fafaf9);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sim-metric-cell.span-full {
+  grid-column: 1 / -1;
+}
+
+.metric-caption {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.metric-value {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.metric-value.highlight-id {
+  color: var(--brand-accent);
+}
+
+.metric-sub {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.sim-event-monitor-card {
+  padding: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+
+.sim-event-table-container {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-4);
+}
+
+.sim-event-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-xs);
+  text-align: left;
+}
+
+.sim-event-table th {
+  background: var(--bg-canvas, #fafaf9);
+  color: var(--text-tertiary);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sim-event-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.sim-event-table tr:last-child td {
+  border-bottom: none;
+}
+
+.sim-source-tag,
+.sim-dest-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-family: var(--font-family-mono, monospace);
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.sim-result-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.pill-success {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+}
+
+.pill-info {
+  background: rgba(59, 130, 246, 0.15);
+  color: #1d4ed8;
+}
+
+.pill-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #b91c1c;
+}
+
+.sim-details-cell {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-empty-row {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: var(--space-6) !important;
+  font-style: italic;
+}
+
+@media (max-width: 900px) {
+  .sim-cockpit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .simulation-mode-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sim-status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── 16. ACCESSIBILITY & PREFERS REDUCED MOTION ─────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

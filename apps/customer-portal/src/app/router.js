@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Customer Portal Router
  * Handles hash-based routing with support for parameterized routes,
  * browser history (back/forward), and not-found fallback.
@@ -30,6 +30,10 @@ export function parseRoute(hashString = window.location.hash) {
 
   if (segments[0] === 'profile') {
     return { name: 'profile', params: {}, path: 'profile', activeTab: 'profile' };
+  }
+
+  if (segments[0] === 'simulation') {
+    return { name: 'simulation', params: {}, path: 'simulation', activeTab: 'simulation' };
   }
 
   return { name: 'not-found', params: {}, path: clean, activeTab: null };

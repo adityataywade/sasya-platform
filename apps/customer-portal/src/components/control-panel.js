@@ -58,7 +58,7 @@ export function resetControllerState() {
 export function renderControlPanel({ robot, telemetry, user }) {
   if (!robot) return '';
 
-  const isConfigured = isCommandBackendConfigured();
+  const isConfigured = isCommandBackendConfigured(robot?.id);
   const machineState = resolveMachineState(robot, telemetry, {
     status: controllerState.lifecycleState,
     command: controllerState.pendingCommand,

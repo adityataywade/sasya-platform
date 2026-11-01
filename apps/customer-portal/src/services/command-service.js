@@ -1,18 +1,27 @@
 import { getCurrentFirebaseUser, getDatabase } from '@sasya/firebase-client';
 import { COMMAND_TYPES } from '../utils/robot-state.js';
+import { simulationService } from './simulation-service.js';
 
 const ALLOWED_COMMANDS = new Set(Object.values(COMMAND_TYPES));
 
 /**
  * Checks if the trusted backend command API is configured.
+ * For simulated robots (SIM-*), the virtual firmware command receiver is always available.
  */
-export function isCommandBackendConfigured() {
-  return Boolean(import.meta.env.VITE_COMMAND_API_URL);
+export function isCommandBackendConfigured(robotId = null) {
+  if (robotId && (robotId === 'SIM-SCR-001' || robotId.startsWith('SIM-'))) {
+    return simulationService.isSimulationEnabled();
+  }
+  return Boolean(
+    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_COMMAND_API_URL) ||
+    (typeof process !== 'undefined' && process.env?.VITE_COMMAND_API_URL)
+  );
 }
 
 /**
  * Submits an authenticated command request to the trusted backend API.
- * The browser NEVER writes commands directly to the database.
+ * The browser NEVER writes commands directly to the production database.
+ * Simulated commands are safely routed exclusively to the Virtual Robot Simulator.
  *
  * @param {string} robotId - Hardware identifier
  * @param {string} command - 'start' | 'pause' | 'resume' | 'stop'
@@ -29,11 +38,18 @@ export async function requestRobotCommand(
   }
 
   const user = await getCurrentFirebaseUser();
-  if (!user) {
+  if (!user && !(robotId && (robotId === 'SIM-SCR-001' || robotId.startsWith('SIM-')))) {
     throw new Error('Your session has expired. Sign in again before requesting equipment operations.');
   }
 
-  const endpoint = import.meta.env.VITE_COMMAND_API_URL;
+  // Safety Isolation: Route simulated robots to the virtual firmware command receiver
+  if (robotId && (robotId === 'SIM-SCR-001' || robotId.startsWith('SIM-'))) {
+    return simulationService.processVirtualCommand(command, user?.uid || 'demo-user', idempotencyKey);
+  }
+
+  const endpoint =
+    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_COMMAND_API_URL) ||
+    (typeof process !== 'undefined' && process.env?.VITE_COMMAND_API_URL);
   if (!endpoint) {
     throw new Error(
       'Robot controls are currently disabled: The trusted backend command service (VITE_COMMAND_API_URL) is not configured in this environment.'
@@ -87,6 +103,11 @@ export async function requestRobotCommand(
  */
 export async function subscribeToCommandStatus(robotId, commandId, onUpdate, onError) {
   if (!robotId || !commandId) return () => {};
+
+  // Safety Isolation: Route simulated robots to virtual command subscriber
+  if (robotId === 'SIM-SCR-001' || robotId.startsWith('SIM-')) {
+    return simulationService.subscribeCommandStatus(commandId, onUpdate);
+  }
 
   const database = await getDatabase();
   if (!database) return () => {};

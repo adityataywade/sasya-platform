@@ -1,5 +1,6 @@
-﻿import { escapeHtml } from '../utils/html.js';
+import { escapeHtml } from '../utils/html.js';
 import { customerGreetingName } from '../utils/format.js';
+import { simulationService } from '../services/simulation-service.js';
 
 export function renderDesktopSidebar({ activeTab, user, profile }) {
   const displayName = customerGreetingName(user, profile);
@@ -31,6 +32,16 @@ export function renderDesktopSidebar({ activeTab, user, profile }) {
       icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
     },
   ];
+
+  if (simulationService.isSimulationEnabled()) {
+    navItems.push({
+      id: 'simulation',
+      route: 'simulation',
+      label: 'Simulation Lab',
+      badge: 'DEMO',
+      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>`,
+    });
+  }
 
   return `
     <aside class="desktop-sidebar" aria-label="Desktop primary navigation">
@@ -67,6 +78,7 @@ export function renderDesktopSidebar({ activeTab, user, profile }) {
           >
             <span class="sidebar-link-icon">${item.icon}</span>
             <span class="sidebar-link-label">${item.label}</span>
+            ${item.badge ? `<span class="badge-sim-tag">${item.badge}</span>` : ''}
           </a>
         `
           )

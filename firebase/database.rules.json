@@ -1,9 +1,7 @@
-
 {
   "rules": {
     ".read": false,
     ".write": false,
-
     "userProfiles": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -11,7 +9,6 @@
         ".validate": "newData.child('uid').val() === $uid"
       }
     },
-
     "userRoles": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -19,7 +16,6 @@
         ".validate": "newData.isString() && (newData.val() === 'customer' || newData.val() === 'partner' || newData.val() === 'admin')"
       }
     },
-
     "robots": {
       "$robotId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
@@ -27,7 +23,6 @@
         ".validate": "newData.hasChildren(['robotId', 'status'])"
       }
     },
-
     "robotLatest": {
       "$robotId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
@@ -35,15 +30,15 @@
         ".validate": "newData.hasChildren(['robotId', 'timestamp']) && newData.child('robotId').val() === $robotId && newData.child('timestamp').isNumber()"
       }
     },
-
     "robotEvents": {
       "$robotId": {
-        ".indexOn": ["timestamp"],
+        ".indexOn": [
+          "timestamp"
+        ],
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
         ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
       }
     },
-
     "robotCommands": {
       "$robotId": {
         "$commandId": {
@@ -53,7 +48,6 @@
         }
       }
     },
-
     "robotAcks": {
       "$robotId": {
         "$ackId": {
@@ -63,14 +57,12 @@
         }
       }
     },
-
     "commandIdempotency": {
       "$requestId": {
         ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
         ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
       }
     },
-
     "sensorData": {
       ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
       ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
@@ -79,14 +71,12 @@
         ".validate": "$field === 'device' || $field === 'distance_cm' || $field === 'temperature_c' || $field === 'humidity_percent' || $field === 'motor_pwm' || $field === 'motor_running' || $field === 'motor_state' || $field === 'wifi_connected' || $field === 'timestamp'"
       }
     },
-
     "customerRobotAccess": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
         ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
       }
     },
-
     "partnerRobotAccess": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -96,7 +86,6 @@
         }
       }
     },
-
     "setupRequests": {
       "$requestId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || (data.child('status').val() === 'pending' && root.child('userRoles').child(auth.uid).val() === 'partner') || data.child('acceptedBy').val() === auth.uid)",
@@ -104,7 +93,6 @@
         ".validate": "newData.hasChildren(['requestId', 'robotId', 'status', 'createdAt']) && (newData.child('status').val() === 'accepted' ? newData.hasChildren(['acceptedBy', 'acceptedAt']) : newData.child('status').val() === 'pending')"
       }
     },
-
     "partnerNotifications": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -113,21 +101,18 @@
         }
       }
     },
-
     "maintenanceTasks": {
       "$taskId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || data.child('assignedPartner').val() === auth.uid)",
         ".write": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || (data.child('assignedPartner').val() === auth.uid && newData.child('assignedPartner').val() === auth.uid))"
       }
     },
-
     "auditLogs": {
       "$eventId": {
         ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
         ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
       }
     },
-
     "mediaUploads": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -135,6 +120,34 @@
         "$uploadId": {
           ".validate": "newData.hasChildren(['publicId', 'secureUrl', 'uploadedBy', 'uploadedAt']) && newData.child('uploadedBy').val() === $uid && newData.child('uploadedAt').isNumber()"
         }
+      }
+    },
+    "simulationSessions": {
+      "$sessionId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['sessionId', 'isSimulated']) && newData.child('isSimulated').val() === true"
+      }
+    },
+    "simulationTelemetry": {
+      "$sessionId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "simulationCommands": {
+      "$sessionId": {
+        "$commandId": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['commandId', 'isSimulated']) && newData.child('isSimulated').val() === true"
+        }
+      }
+    },
+    "simulationEvents": {
+      "$sessionId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
       }
     }
   }

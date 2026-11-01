@@ -28,7 +28,8 @@
     "test:activity": "node firebase/activity-system.test.js",
     "test:profile": "node firebase/profile-system.test.js",
     "test:e2e": "node firebase/e2e-integration.test.js",
-    "test": "npm run test:rules && npm run test:commands && npm run test:telemetry && npm run test:activity && npm run test:profile && npm run test:e2e",
+    "test:simulation": "node firebase/simulation-system.test.js",
+    "test": "npm run test:rules && npm run test:commands && npm run test:telemetry && npm run test:activity && npm run test:profile && npm run test:e2e && npm run test:simulation",
     "lint": "eslint apps/customer-portal/src"
   },
   "devDependencies": {

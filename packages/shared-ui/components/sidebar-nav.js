@@ -88,9 +88,9 @@ export function createDemoBanner() {
   banner.id = 'demo-banner';
   banner.setAttribute('role', 'status');
   banner.innerHTML = `
-    <span class="demo-banner-icon">⚠</span>
+    <span class="demo-banner-icon" aria-hidden="true">✦</span>
     <span class="demo-banner-text">
-      <strong>Demo Mode</strong> — Showing simulated data. No Firebase credentials configured.
+      <strong>Preview workspace</strong> — Showing sample data so you can explore the experience.
     </span>
   `;
   return banner;

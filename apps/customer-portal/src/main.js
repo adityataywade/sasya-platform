@@ -1,3 +1,5 @@
-import '@sasya/shared-ui/styles.css';
-import { startPortal } from '@sasya/portal-ui';
-startPortal(document.querySelector('#app'), 'customer');
+import './styles/tokens.css';
+import './styles/customer.css';
+import { startCustomerApp } from './app/customer-app.js';
+
+startCustomerApp(document.querySelector('#app'));

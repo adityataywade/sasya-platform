@@ -148,28 +148,29 @@ function sensorFingerprint(sensor) {
   ].join('|');
 }
 
-function renderSensorPanel({ role, mode }) {
-  const label = role === USER_ROLES.ADMIN ? 'Connectivity Lab' : 'Robot telemetry';
+function renderSensorPanel({ role, mode, robotId = LIVE_SENSOR_ROBOT_ID }) {
+  const label = role === USER_ROLES.ADMIN ? 'Connectivity Lab' : role === USER_ROLES.CUSTOMER ? 'Live performance' : 'Robot telemetry';
   const description = role === USER_ROLES.ADMIN
-    ? `Live reading for ${LIVE_SENSOR_ROBOT_ID} from the ESP8266 payload at Firebase Realtime Database sensorData.`
-    : `Live reading from the ESP8266 connected to ${LIVE_SENSOR_ROBOT_ID}.`;
+    ? `Live reading for ${robotId} from the connected sensor network.`
+    : `Live performance signals from ${robotId}.`;
+  const customerView = role === USER_ROLES.CUSTOMER;
   return `<section class="card dashboard-section ${role === USER_ROLES.ADMIN ? 'admin-page-section' : ''}" id="live-sensor-panel">
-    <div class="portal-topbar"><div><span class="eyebrow">Live telemetry · ${LIVE_SENSOR_ROBOT_ID}</span><h2>${label}</h2><p class="muted">${description}</p></div><span id="sensor-status" class="status-badge status-warning">${mode === 'firebase' ? 'Connecting...' : 'Demo mode'}</span></div>
+    <div class="portal-topbar"><div><span class="eyebrow">${role === USER_ROLES.CUSTOMER ? 'Live signals' : 'Live telemetry'} · ${robotId}</span><h2>${label}</h2><p class="muted">${description}</p></div><span id="sensor-status" class="status-badge status-warning">${mode === 'firebase' ? 'Connecting...' : role === USER_ROLES.CUSTOMER ? 'Preview' : 'Demo mode'}</span></div>
     <div class="stats-grid sensor-stats">
-      <div class="stat-card"><div class="stat-card-header">Device</div><div class="stat-card-value" id="sensor-device">--</div></div>
-      <div class="stat-card"><div class="stat-card-header">Distance</div><div class="stat-card-value"><span id="sensor-distance">--</span> cm</div></div>
+      <div class="stat-card"><div class="stat-card-header">${customerView ? 'Connection' : 'Device'}</div><div class="stat-card-value" id="sensor-device">--</div></div>
+      <div class="stat-card"><div class="stat-card-header">${customerView ? 'Clearance' : 'Distance'}</div><div class="stat-card-value"><span id="sensor-distance">--</span> ${customerView ? '' : 'cm'}</div></div>
       <div class="stat-card"><div class="stat-card-header">Temperature</div><div class="stat-card-value"><span id="sensor-temperature">--</span> °C</div></div>
       <div class="stat-card"><div class="stat-card-header">Humidity</div><div class="stat-card-value"><span id="sensor-humidity">--</span> %</div></div>
-      <div class="stat-card"><div class="stat-card-header">Motor</div><div class="stat-card-value" id="sensor-motor">--</div><div class="stat-card-subtitle" id="sensor-motor-state">State unavailable</div></div>
-      <div class="stat-card"><div class="stat-card-header">Motor PWM</div><div class="stat-card-value" id="sensor-pwm">--</div></div>
-      <div class="stat-card"><div class="stat-card-header">Wi-Fi</div><div class="stat-card-value" id="sensor-wifi">--</div></div>
+      <div class="stat-card"><div class="stat-card-header">${customerView ? 'Cleaning' : 'Motor'}</div><div class="stat-card-value" id="sensor-motor">--</div><div class="stat-card-subtitle" id="sensor-motor-state">State unavailable</div></div>
+      <div class="stat-card"><div class="stat-card-header">${customerView ? 'Power' : 'Motor PWM'}</div><div class="stat-card-value" id="sensor-pwm">--</div></div>
+      <div class="stat-card"><div class="stat-card-header">${customerView ? 'Network' : 'Wi-Fi'}</div><div class="stat-card-value" id="sensor-wifi">--</div></div>
       <div class="stat-card"><div class="stat-card-header">Last reading</div><div class="stat-card-value" id="sensor-timestamp">--</div></div>
     </div>
     <div id="sensor-error" class="notice warning" hidden></div>
   </section>`;
 }
 
-function subscribeLiveSensorData(content, mode) {
+function subscribeLiveSensorData(content, mode, robotId = LIVE_SENSOR_ROBOT_ID) {
   const getPanel = () => content.querySelector('#live-sensor-panel, #lab');
   if (!getPanel() || mode !== 'firebase') return;
 
@@ -191,15 +192,16 @@ function subscribeLiveSensorData(content, mode) {
     if (!panel) return;
     const sensorStatus = panel.querySelector('#sensor-status');
     if (sensorReadError) {
+      clearSensorValues();
       sensorStatus.textContent = 'Unavailable';
       sensorStatus.className = 'status-badge status-offline';
       return;
     }
     const isFresh = latestSensor && lastFreshPayloadAt > 0 && Date.now() - lastFreshPayloadAt <= SENSOR_UPLOAD_TIMEOUT_MS;
-    if (firebaseConnected === false || !isFresh) {
-      sensorStatus.textContent = hasReceivedInitialPayload ? 'Disconnected' : 'Waiting for ESP8266';
+    if (firebaseConnected !== true || !isFresh) {
+      sensorStatus.textContent = firebaseConnected === false ? 'Disconnected' : 'Connecting...';
       sensorStatus.className = 'status-badge status-offline';
-      if (!isFresh) clearSensorValues();
+      if (firebaseConnected !== true || !isFresh) clearSensorValues();
       return;
     }
     sensorStatus.textContent = 'Connected';
@@ -209,6 +211,13 @@ function subscribeLiveSensorData(content, mode) {
     const panel = getPanel();
     if (!panel) return;
     const sensorError = panel.querySelector('#sensor-error');
+    if (firebaseConnected !== true) {
+      latestSensor = null;
+      lastFreshPayloadAt = 0;
+      clearSensorValues();
+      updateStatus();
+      return;
+    }
     try {
       const sensor = normalizeSensorData(rawSensor);
       latestSensor = sensor;
@@ -218,6 +227,7 @@ function subscribeLiveSensorData(content, mode) {
         if (!hasReceivedInitialPayload) {
           hasReceivedInitialPayload = true;
           lastFingerprint = fingerprint;
+          lastFreshPayloadAt = Date.now();
         } else if (fingerprint !== lastFingerprint) {
           lastFingerprint = fingerprint;
           lastFreshPayloadAt = Date.now();
@@ -244,13 +254,28 @@ function subscribeLiveSensorData(content, mode) {
   const freshnessTimer = window.setInterval(updateStatus, 1000);
   getDatabase().then(async (database) => {
     if (!database || !content.isConnected) return;
-    const { onValue, ref } = await import('firebase/database');
+    const { get, onValue, ref } = await import('firebase/database');
     const unsubscribeConnection = onValue(ref(database, '.info/connected'), (snapshot) => {
       if (!content.isConnected) {
         unsubscribeConnection();
         return;
       }
       firebaseConnected = snapshot.val() === true;
+      if (!firebaseConnected) {
+        latestSensor = null;
+        lastFreshPayloadAt = 0;
+        clearSensorValues();
+      } else {
+        get(ref(database, 'sensorData')).then((sensorSnapshot) => {
+          if (!content.isConnected || firebaseConnected !== true) return;
+          updateDashboard(selectRobotSensorData(sensorSnapshot.exists() ? sensorSnapshot.val() : null, robotId));
+        }).catch((error) => {
+          if (!content.isConnected) return;
+          sensorReadError = error;
+          clearSensorValues();
+          updateStatus();
+        });
+      }
       updateStatus();
     });
     const unsubscribe = onValue(ref(database, 'sensorData'), (snapshot) => {
@@ -259,7 +284,7 @@ function subscribeLiveSensorData(content, mode) {
         return;
       }
       const value = snapshot.exists() ? snapshot.val() : null;
-      updateDashboard(selectRobotSensorData(value, LIVE_SENSOR_ROBOT_ID));
+      updateDashboard(selectRobotSensorData(value, robotId));
     }, (error) => {
       if (!content.isConnected) return;
       sensorReadError = error;
@@ -374,7 +399,49 @@ async function getLivePartnerData() {
 function robotRow(robot) {
   const telemetry = robot.latestTelemetry;
   const status = telemetry?.status || robot.status;
-  return `<tr><td><strong>${robot.robotId}</strong><br><span class="muted">${robot.name}</span></td><td>${robot.installationSite}</td><td>${createStatusBadge(status)?.outerHTML || status}</td><td>${formatTelemetryValue(telemetry?.batteryPercent, '%')}</td><td>${telemetry?.timestamp ? formatRelativeTime(telemetry.timestamp) : 'No data'}</td></tr>`;
+  return `<tr class="customer-robot-row" tabindex="0" role="button" data-robot-id="${escapeHtml(robot.robotId)}"><td><strong>${escapeHtml(robot.robotId)}</strong><br><span class="muted">${escapeHtml(robot.name || 'Sasya cleaning robot')}</span></td><td>${escapeHtml(robot.installationSite || 'Not assigned')}</td><td>${createStatusBadge(status)?.outerHTML || escapeHtml(status)}</td><td>${formatTelemetryValue(telemetry?.batteryPercent, '%')}</td><td>${telemetry?.timestamp ? formatRelativeTime(telemetry.timestamp) : 'No data'}</td></tr>`;
+}
+
+function renderCustomerRobotDetail(content, robot, mode, onBack) {
+  const telemetry = robot.latestTelemetry || {};
+  const status = telemetry.status || robot.status || 'unknown';
+  const detail = content.querySelector('#customer-robot-detail');
+  const robots = content.querySelector('.customer-robots-card');
+  if (!detail) return;
+  detail.innerHTML = `<div class="customer-detail-header"><button class="btn btn-outline" id="customer-robot-back" type="button">← All robots</button><span class="data-mode-pill ${mode === 'firebase' ? 'is-live' : ''}"><i></i>${mode === 'firebase' ? 'Live monitoring' : 'Preview monitoring'}</span></div>
+    <div class="customer-detail-intro"><span class="eyebrow">Robot performance</span><h2>${escapeHtml(robot.name || robot.robotId)}</h2><p class="muted">${escapeHtml(robot.robotId)} · ${escapeHtml(robot.installationSite || 'Site not assigned')}</p></div>
+    <div class="customer-performance-summary"><div><span class="profile-label">Current status</span><div class="performance-status">${createStatusBadge(status).outerHTML}</div></div><div><span class="profile-label">Battery</span><strong>${formatTelemetryValue(telemetry.batteryPercent, '%')}</strong></div><div><span class="profile-label">Last update</span><strong>${telemetry.timestamp ? formatRelativeTime(telemetry.timestamp) : 'No data yet'}</strong></div></div>
+    <section class="card robot-controller"><div class="section-heading-row"><div><span class="eyebrow">Robot control</span><h2>Manage this robot</h2><p class="muted">Commands are sent only when the robot is online.</p></div><span class="controller-lock">${mode === 'firebase' && ['online', 'cleaning'].includes(status) ? 'Ready' : 'Unavailable'}</span></div><div class="controller-actions"><button class="btn btn-primary" type="button" data-robot-command="start" ${mode !== 'firebase' || !['online', 'cleaning'].includes(status) ? 'disabled' : ''}>Start cleaning</button><button class="btn btn-outline" type="button" data-robot-command="pause" ${mode !== 'firebase' || status !== 'cleaning' ? 'disabled' : ''}>Pause</button><button class="btn btn-danger-outline" type="button" data-robot-command="stop" ${mode !== 'firebase' || !['online', 'cleaning'].includes(status) ? 'disabled' : ''}>Stop</button></div><div id="robot-command-status" class="notice" hidden></div></section>
+    ${renderSensorPanel({ role: USER_ROLES.CUSTOMER, mode, robotId: robot.robotId })}
+    <section class="card customer-detail-tip"><span class="eyebrow">What you are seeing</span><h3>Live performance signals</h3><p class="muted">This view refreshes as your robot sends new readings. If a signal is unavailable, the robot may be offline or between updates.</p></section>`;
+  robots.hidden = true;
+  detail.hidden = false;
+  content.querySelector('#customer-robot-back').addEventListener('click', onBack);
+  content.querySelectorAll('[data-robot-command]').forEach((button) => button.addEventListener('click', async () => {
+    const command = button.dataset.robotCommand;
+    if (!window.confirm(`${command.charAt(0).toUpperCase() + command.slice(1)} ${robot.name || robot.robotId}?`)) return;
+    const statusElement = content.querySelector('#robot-command-status');
+    statusElement.hidden = false;
+    statusElement.className = 'notice';
+    statusElement.textContent = 'Sending command...';
+    content.querySelectorAll('[data-robot-command]').forEach((item) => { item.disabled = true; });
+    try {
+      const database = await getDatabase();
+      const currentUser = await getCurrentFirebaseUser();
+      if (!database || !currentUser) throw new Error('Robot control is unavailable until your account is connected.');
+      const { push, ref, set } = await import('firebase/database');
+      const commandRef = push(ref(database, `robotCommands/${robot.robotId}`));
+      await set(commandRef, { commandId: commandRef.key, robotId: robot.robotId, command, requestedBy: currentUser.uid, requestedAt: Date.now(), status: 'pending' });
+      statusElement.className = 'notice success';
+      statusElement.textContent = 'Command sent. Waiting for the robot to respond.';
+    } catch (error) {
+      statusElement.className = 'notice warning';
+      statusElement.textContent = error.message;
+      content.querySelectorAll('[data-robot-command]').forEach((item) => { item.disabled = false; });
+    }
+  }));
+  if (mode === 'firebase') subscribeLiveSensorData(detail, mode, robot.robotId);
+  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function adminRobotRow(robot) {
@@ -499,17 +566,29 @@ function renderCustomerPage(content, page, { user, robots, tasks }, mode, liveDa
     profile: 'Manage and review your customer account details.',
   }[page];
 
-  content.innerHTML = `<div class="portal-topbar"><div><span class="eyebrow">Customer Portal</span><h1>${heading}</h1><p class="page-intro">${pageIntro}</p></div><span class="data-mode-pill ${mode === 'firebase' ? 'is-live' : ''}">${mode === 'firebase' ? 'Live Firebase data' : 'Demo data'}</span></div>
-    ${liveDataError ? `<div class="notice warning">${liveDataError}</div>` : ''}
+  const customerDataStatus = mode === 'firebase' ? 'Workspace synced' : 'Preview workspace';
+  const customerError = liveDataError ? liveDataError.replace(/Firebase/gi, 'workspace connection') : '';
+  const firstName = escapeHtml((user.name || 'there').split(' ')[0]);
+  const initials = escapeHtml((user.name || 'U').split(' ').map((part) => part.charAt(0)).slice(0, 2).join('').toUpperCase());
+  const timeGreeting = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  content.innerHTML = `<header class="customer-welcome">
+      <div class="customer-welcome-main"><div class="customer-avatar" aria-hidden="true">${initials}</div><div class="customer-welcome-copy"><span class="eyebrow">Your Sasya workspace <span class="eyebrow-spark">✦</span></span><h1>${heading}</h1><p class="page-intro">${pageIntro}</p></div></div>
+      <div class="customer-welcome-meta"><span class="customer-greeting"><strong>${timeGreeting}, ${firstName}</strong><small>Here’s your clean energy snapshot</small></span><span class="data-mode-pill ${mode === 'firebase' ? 'is-live' : ''}"><i></i>${customerDataStatus}</span></div>
+    </header>
+    ${customerError ? `<div class="notice warning">${customerError}</div>` : ''}
     ${page === 'dashboard' ? `
-      <div class="stats-grid" id="stats"></div>
+      <section class="customer-hero-card">
+        <div class="customer-hero-content"><span class="customer-hero-kicker">Fleet at a glance</span><h2>A clearer view of <em>every clean.</em></h2><p>See your robot’s health, activity, and performance at a glance.</p><a class="btn btn-primary" href="#robots">View my robots <span aria-hidden="true">→</span></a></div>
+        <div class="customer-hero-orbit" aria-hidden="true"><span class="customer-hero-orbit-ring"></span><span class="customer-hero-orbit-core">S</span><span class="customer-hero-orbit-label">SMART<br>MONITORING</span></div>
+      </section>
+      <div class="stats-grid customer-stats" id="stats"></div>
       <div class="grid grid-2 customer-dashboard-cards">
-        <section class="card"><div class="section-heading-row"><div><h2>Robot health</h2><p class="muted">Your assigned fleet at a glance.</p></div><a class="text-link" href="#robots">View all robots</a></div><div class="dashboard-robot-list">${robots.slice(0, 3).map((robot) => `<div class="dashboard-robot-row"><div><strong>${robot.robotId}</strong><span class="muted">${robot.name}</span></div>${createStatusBadge(robot.status).outerHTML}</div>`).join('') || '<div class="empty-state">No robots assigned.</div>'}</div></section>
-        <section class="card"><div class="section-heading-row"><div><h2>Maintenance attention</h2><p class="muted">Items that may need your attention.</p></div><a class="text-link" href="#history">View history</a></div><div id="dashboard-task-list"></div></section>
+        <section class="card customer-panel"><div class="section-heading-row"><div><span class="eyebrow">Fleet overview</span><h2>Robot health</h2><p class="muted">A live pulse on your assigned fleet.</p></div><a class="text-link" href="#robots">View all <span aria-hidden="true">→</span></a></div><div class="dashboard-robot-list">${robots.slice(0, 3).map((robot) => `<div class="dashboard-robot-row customer-dashboard-robot" tabindex="0" role="button" data-robot-id="${escapeHtml(robot.robotId)}"><div class="robot-row-identity"><span class="robot-status-dot ${['online','cleaning'].includes(robot.status) ? 'is-online' : ''}"></span><div><strong>${escapeHtml(robot.robotId)}</strong><span class="muted">${escapeHtml(robot.name)}</span></div></div>${createStatusBadge(robot.status).outerHTML}</div>`).join('') || '<div class="empty-state">No robots assigned.</div>'}</div></section>
+        <section class="card customer-panel"><div class="section-heading-row"><div><span class="eyebrow">Stay informed</span><h2>Recent activity</h2><p class="muted">The latest updates from your service team.</p></div><a class="text-link" href="#history">View history <span aria-hidden="true">→</span></a></div><div id="dashboard-task-list"></div></section>
       </div>
       ${renderSensorPanel({ role: USER_ROLES.CUSTOMER, mode })}` : ''}
     ${page === 'robots' ? `
-      <section class="card"><div class="portal-topbar"><div><h2>Robot situation</h2><p class="muted">Live status, battery and last update for your robots.</p></div><label class="search-field">${ICONS.search}<input id="robot-filter" placeholder="Search robots" aria-label="Search robots"></label></div><div class="table-wrap"><table><thead><tr><th>Robot</th><th>Site</th><th>Status</th><th>Battery</th><th>Last update</th></tr></thead><tbody id="robot-table"></tbody></table></div></section>` : ''}
+      <section class="card customer-robots-card"><div class="portal-topbar"><div><span class="eyebrow">Your fleet</span><h2>Robot situation</h2><p class="muted">Live status, battery and last update for your robots.</p></div><label class="search-field">${ICONS.search}<input id="robot-filter" placeholder="Search your robots" aria-label="Search robots"></label></div><div class="table-wrap"><table><thead><tr><th>Robot</th><th>Site</th><th>Status</th><th>Battery</th><th>Last update</th></tr></thead><tbody id="robot-table"></tbody></table></div></section><section id="customer-robot-detail" class="customer-robot-detail" hidden></section>` : ''}
     ${page === 'history' ? `
       <section class="card"><h2>Maintenance & alerts</h2><p class="muted">A record of maintenance work and operational events for your account.</p><div id="task-list"></div></section>
       <section class="card history-note"><h2>Need help?</h2><p class="muted">Contact your assigned service partner if a robot needs inspection or maintenance.</p></section>` : ''}
@@ -518,14 +597,32 @@ function renderCustomerPage(content, page, { user, robots, tasks }, mode, liveDa
 
   if (page === 'dashboard') {
     const stats = content.querySelector('#stats');
-    [['robot', 'Robots', counts.total], ['signal', 'Online / active', counts.online], ['alert', 'Offline', counts.offline], ['dashboard', 'Unknown', counts.unknown]].forEach(([icon, label, value]) => stats.append(createStatCard({ icon: `<span>${icon}</span>`, label, value, subtitle: mode === 'firebase' ? 'From Firebase records' : 'From demo records' })));
+    [['robot', 'Robots', counts.total], ['signal', 'Online / active', counts.online], ['alert', 'Needs attention', counts.offline], ['dashboard', 'Awaiting signal', counts.unknown]].forEach(([icon, label, value]) => stats.append(createStatCard({ icon: `<span>${icon}</span>`, label, value, subtitle: mode === 'firebase' ? 'Updated just now' : 'Sample workspace data' })));
     content.querySelector('#dashboard-task-list').innerHTML = tasks.slice(0, 3).map((task) => `<div class="task-row"><strong>${task.title || task.name}</strong><span class="muted">${task.description || task.site || 'Operational record'}</span>${createStatusBadge(task.status).outerHTML}</div>`).join('') || '<div class="empty-state">No current assignments.</div>';
+    content.querySelectorAll('.customer-dashboard-robot').forEach((row) => row.addEventListener('click', () => {
+      window.history.replaceState(null, '', '#robots');
+      renderCustomerPage(content, 'robots', { user, robots, tasks }, mode, liveDataError);
+      content.querySelector(`[data-robot-id="${CSS.escape(row.dataset.robotId)}"]`)?.focus();
+    }));
   }
   if (page === 'robots') {
     const table = content.querySelector('#robot-table');
     const drawRows = (query = '') => { table.innerHTML = robots.filter((robot) => `${robot.robotId} ${robot.name} ${robot.installationSite}`.toLowerCase().includes(query.toLowerCase())).map(robotRow).join('') || '<tr><td colspan="5" class="empty-state">No robots match this search.</td></tr>'; };
     drawRows();
     content.querySelector('#robot-filter').addEventListener('input', (event) => drawRows(event.target.value));
+    const openRobot = (robotId) => {
+      const robot = robots.find((item) => item.robotId === robotId);
+      if (robot) renderCustomerRobotDetail(content, robot, mode, () => renderCustomerPage(content, 'robots', { user, robots, tasks }, mode, liveDataError));
+    };
+    table.addEventListener('click', (event) => {
+      const row = event.target.closest('[data-robot-id]');
+      if (row) openRobot(row.dataset.robotId);
+    });
+    table.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const row = event.target.closest('[data-robot-id]');
+      if (row) { event.preventDefault(); openRobot(row.dataset.robotId); }
+    });
   }
   if (page === 'history') {
     content.querySelector('#task-list').innerHTML = tasks.map((task) => `<div class="task-row"><strong>${task.title || task.name}</strong><span class="muted">${task.description || task.site || 'Operational record'}</span>${createStatusBadge(task.status).outerHTML}</div>`).join('') || '<div class="empty-state">No maintenance records.</div>';
@@ -560,21 +657,41 @@ async function renderPortal(app, role, mode) {
   const counts = { total:robots.length, online:robots.filter((r) => ['online','cleaning'].includes(r.status)).length, offline:robots.filter((r) => r.status === 'offline').length, unknown:robots.filter((r) => r.status === 'unknown').length };
   const currentPage = role === USER_ROLES.CUSTOMER ? getCustomerPage() : 'dashboard';
   const sidebar = createSidebarNav({ portalName:labels[role], navItems:navs[role], currentPage, user, onSignOut: async () => { if (mode === 'firebase') await signOutFirebase(); else await signOutDemo(); sessionStorage.removeItem(`sasya-${role}-signed-in`); login(app, role, mode); } });
-  const shell = document.createElement('div'); shell.className = 'portal-shell';
+  const shell = document.createElement('div'); shell.className = `portal-shell ${role === USER_ROLES.CUSTOMER ? 'customer-portal-shell' : ''}`;
   const main = document.createElement('div'); main.className = 'portal-main';
   if (mode !== 'firebase') main.append(createDemoBanner());
   const content = document.createElement('main'); content.className = 'portal-content';
   if (role === USER_ROLES.CUSTOMER) {
     renderCustomerPage(content, currentPage, data, mode, liveDataError);
+    const navigateCustomerPage = (page) => {
+      const target = ['dashboard', 'robots', 'history', 'profile'].includes(page) ? page : 'dashboard';
+      window.history.replaceState(null, '', target === 'dashboard' ? window.location.pathname : `#${target}`);
+      sidebar.querySelectorAll('.sidebar-menu-link').forEach((navLink) => navLink.classList.toggle('active', navLink.id === `sidebar-${target}`));
+      renderCustomerPage(content, target, data, mode, liveDataError);
+    };
     navs.customer.forEach((item) => {
       const link = sidebar.querySelector(`#sidebar-${item.id}`);
       link?.addEventListener('click', (event) => {
         event.preventDefault();
-        window.history.replaceState(null, '', item.id === 'dashboard' ? window.location.pathname : `#${item.id}`);
-        sidebar.querySelectorAll('.sidebar-menu-link').forEach((navLink) => navLink.classList.toggle('active', navLink === link));
-        renderCustomerPage(content, item.id, data, mode, liveDataError);
+        navigateCustomerPage(item.id);
       });
     });
+    content.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || !content.contains(link)) return;
+      const target = link.getAttribute('href').slice(1);
+      if (!['robots', 'history', 'profile'].includes(target)) return;
+      event.preventDefault();
+      navigateCustomerPage(target);
+    });
+    const handleCustomerHashChange = () => {
+      if (!content.isConnected) {
+        window.removeEventListener('hashchange', handleCustomerHashChange);
+        return;
+      }
+      navigateCustomerPage(getCustomerPage());
+    };
+    window.addEventListener('hashchange', handleCustomerHashChange);
     main.append(content);
     shell.append(sidebar, main);
     app.replaceChildren(shell);

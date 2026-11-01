@@ -1,14 +1,17 @@
+
 {
   "rules": {
     ".read": false,
     ".write": false,
+
     "userProfiles": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
-        ".write": "auth != null && ((auth.uid === $uid && !data.exists() && newData.hasChildren(['uid', 'email'])) || root.child('userRoles').child(auth.uid).val() === 'admin')",
+        ".write": "auth != null && ((auth.uid === $uid && (!data.exists() ? (newData.hasChildren(['uid', 'email']) && !newData.hasChild('role') && !newData.hasChild('assignedRobots') && !newData.hasChild('isAdmin')) : (newData.child('uid').val() === data.child('uid').val() && newData.child('email').val() === data.child('email').val() && (!newData.hasChild('role') || (data.hasChild('role') && newData.child('role').val() === data.child('role').val())) && !newData.hasChild('assignedRobots') && !newData.hasChild('isAdmin')))) || root.child('userRoles').child(auth.uid).val() === 'admin')",
         ".validate": "newData.child('uid').val() === $uid"
       }
     },
+
     "userRoles": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -16,6 +19,7 @@
         ".validate": "newData.isString() && (newData.val() === 'customer' || newData.val() === 'partner' || newData.val() === 'admin')"
       }
     },
+
     "robots": {
       "$robotId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
@@ -23,6 +27,7 @@
         ".validate": "newData.hasChildren(['robotId', 'status'])"
       }
     },
+
     "robotLatest": {
       "$robotId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
@@ -30,25 +35,58 @@
         ".validate": "newData.hasChildren(['robotId', 'timestamp']) && newData.child('robotId').val() === $robotId && newData.child('timestamp').isNumber()"
       }
     },
+
     "robotEvents": {
       "$robotId": {
+        ".indexOn": ["timestamp"],
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
         ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
       }
     },
 
+    "robotCommands": {
+      "$robotId": {
+        "$commandId": {
+          ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
+          ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
+          ".validate": "newData.hasChildren(['commandId', 'robotId', 'command', 'requestedBy', 'requestedAt', 'status']) && newData.child('commandId').val() === $commandId && newData.child('robotId').val() === $robotId && (newData.child('requestedBy').val() === auth.uid || root.child('userRoles').child(auth.uid).val() === 'admin') && newData.child('requestedAt').isNumber() && newData.child('status').val() === 'pending' && (newData.child('command').val() === 'start' || newData.child('command').val() === 'pause' || newData.child('command').val() === 'resume' || newData.child('command').val() === 'stop')"
+        }
+      }
+    },
+
+    "robotAcks": {
+      "$robotId": {
+        "$ackId": {
+          ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('customerRobotAccess').child(auth.uid).child($robotId).val() === true || root.child('partnerRobotAccess').child(auth.uid).child($robotId).val() === true)",
+          ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
+          ".validate": "newData.hasChildren(['ackId', 'robotId', 'commandId', 'status', 'timestamp']) && newData.child('ackId').val() === $ackId && newData.child('robotId').val() === $robotId && newData.child('timestamp').isNumber()"
+        }
+      }
+    },
+
+    "commandIdempotency": {
+      "$requestId": {
+        ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
+        ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
+      }
+    },
+
     "sensorData": {
-      ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || root.child('userRoles').child(auth.uid).val() === 'customer' || root.child('userRoles').child(auth.uid).val() === 'partner')",
+      ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
       ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
       ".validate": "newData.hasChildren()",
-      "$robotId": {
-        ".validate": "$robotId === 'device' || $robotId === 'distance_cm' || $robotId === 'temperature_c' || $robotId === 'humidity_percent' || $robotId === 'motor_pwm' || $robotId === 'motor_running' || $robotId === 'motor_state' || $robotId === 'wifi_connected' || $robotId === 'timestamp' || newData.hasChildren(['temperature_c', 'humidity_percent']) && newData.child('temperature_c').isNumber() && newData.child('humidity_percent').isNumber()"
+      "$field": {
+        ".validate": "$field === 'device' || $field === 'distance_cm' || $field === 'temperature_c' || $field === 'humidity_percent' || $field === 'motor_pwm' || $field === 'motor_running' || $field === 'motor_state' || $field === 'wifi_connected' || $field === 'timestamp'"
       }
     },
 
     "customerRobotAccess": {
-      "$uid": { ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')", ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin' || (auth != null && auth.uid === $uid && !data.exists())" }
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
+        ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
+      }
     },
+
     "partnerRobotAccess": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -58,13 +96,15 @@
         }
       }
     },
+
     "setupRequests": {
       "$requestId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || (data.child('status').val() === 'pending' && root.child('userRoles').child(auth.uid).val() === 'partner') || data.child('acceptedBy').val() === auth.uid)",
         ".write": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || (root.child('userRoles').child(auth.uid).val() === 'partner' && data.child('status').val() === 'pending' && newData.child('status').val() === 'accepted' && newData.child('acceptedBy').val() === auth.uid))",
-        ".validate": "newData.hasChildren(['requestId', 'robotId', 'status', 'createdAt']) && newData.child('status').val() === 'accepted' ? newData.hasChildren(['acceptedBy', 'acceptedAt']) : newData.child('status').val() === 'pending'"
+        ".validate": "newData.hasChildren(['requestId', 'robotId', 'status', 'createdAt']) && (newData.child('status').val() === 'accepted' ? newData.hasChildren(['acceptedBy', 'acceptedAt']) : newData.child('status').val() === 'pending')"
       }
     },
+
     "partnerNotifications": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",
@@ -73,15 +113,21 @@
         }
       }
     },
+
     "maintenanceTasks": {
       "$taskId": {
         ".read": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || data.child('assignedPartner').val() === auth.uid)",
         ".write": "auth != null && (root.child('userRoles').child(auth.uid).val() === 'admin' || (data.child('assignedPartner').val() === auth.uid && newData.child('assignedPartner').val() === auth.uid))"
       }
     },
+
     "auditLogs": {
-      "$eventId": { ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'", ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'" }
+      "$eventId": {
+        ".read": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
+        ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'"
+      }
     },
+
     "mediaUploads": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('userRoles').child(auth.uid).val() === 'admin')",

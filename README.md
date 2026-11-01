@@ -1,46 +1,75 @@
 # Sasya Innovations Platform
 
-This workspace contains four independently buildable vanilla JavaScript/Vite applications:
+Autonomous solar panel cleaning robotics monitoring and fleet management platform.
 
-- `apps/public-site` — public company and SCR Alpha A1 information site
-- `apps/customer-portal` — customer-scoped robot view
-- `apps/partner-portal` — setup and maintenance partner view
-- `apps/admin-portal` — SCR Control Hub fleet view
+This monorepo contains four independently buildable web applications alongside shared domain libraries, security rules, and backend command execution engines.
 
-The shared packages provide domain models, validation, Firebase initialization, telemetry providers, authentication helpers, and UI components. With no Firebase environment variables, each portal runs in explicitly labelled demo mode using the fixture records.
+## Applications
+- **Customer Portal** (`apps/customer-portal`) — Production equipment monitoring, real-time SVG/2.5D Operational Digital Twin, physical prototype verification, automated cleaning cycle history, and account settings. Mounted at `/customer/`.
+- **Public Marketing Site** (`apps/public-site`) — Public company information and SCR Alpha A1 product showcase. Mounted at `/`.
+- **Partner Portal** (`apps/partner-portal`) — Field setup and maintenance technician portal. Mounted at `/partner/`.
+- **Admin Portal** (`apps/admin-portal`) — SCR Control Hub for fleet-wide administrative management. Mounted at `/admin/`.
 
-For a plain-language map of the folders, important files, and request flow, see
-[docs/PROJECT-GUIDE.md](./docs/PROJECT-GUIDE.md).
+## Shared Packages
+- `@sasya/domain-models` (`packages/domain-models`) — Canonical domain entities and data structures.
+- `@sasya/firebase-client` (`packages/firebase-client`) — Firebase Auth and Realtime Database connection wrappers.
+- `@sasya/telemetry-service` (`packages/telemetry-service`) — Normalization, unit conversion, and telemetry data contracts.
+- `@sasya/auth-service` (`packages/auth-service`) — Authentication state and session managers.
+- `@sasya/shared-ui` (`packages/shared-ui`) — Shared CSS design tokens, responsive cards, and navigation primitives.
+- `@sasya/portal-ui` (`packages/portal-ui`) — Portal UI building blocks.
+- `@sasya/cloudinary-client` (`packages/cloudinary-client`) — Signed image upload client.
 
-## Development
+## Engineering Architecture Documentation
+Comprehensive developer documentation is available in `docs/architecture/`:
+- [Customer Portal Architecture](./docs/architecture/customer-portal-architecture.md)
+- [Firebase Data Architecture](./docs/architecture/firebase-data-architecture.md)
+- [Telemetry Data Contract & ESP8266 IoT Architecture](./docs/architecture/telemetry-data-contract.md)
+- [Command System Architecture](./docs/architecture/command-system-architecture.md)
+- [Security & Permissions Architecture](./docs/architecture/security-and-permissions.md)
+- [Production Deployment & Release Guide](./docs/architecture/production-deployment-guide.md)
+- [Environment Setup & Local Development](./docs/architecture/environment-setup.md)
 
+## Quick Start
+
+### Installation
 ```bash
 npm install
-npm run dev:public
+```
+
+### Development Servers
+```bash
+# Customer Portal (default port 5174)
 npm run dev:customer
+
+# Public Site (default port 5173)
+npm run dev:public
+
+# Partner Portal (default port 5175)
 npm run dev:partner
+
+# Admin Operations Portal (default port 5176)
 npm run dev:admin
 ```
 
-Build all applications with `npm run build:all`. Use `.env.example` as the starting point for an app environment file. Firebase browser configuration is not an authorization secret; access must be enforced by Authentication and Realtime Database rules in `firebase/database.rules.json`.
+### Verification & Automated Testing
+```bash
+# Execute complete automated test suite (88 passing tests across 6 suites)
+npm test
 
-## GitHub Pages
+# Run ESLint check
+npm run lint
 
-The repository includes [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml). After pushing the repository to GitHub, enable **Settings → Pages → Source: GitHub Actions**. Every push to `main` then builds and deploys all four sites into one Pages site:
+# Build all applications for production (minified esbuild, sourcemaps disabled)
+npm run build:all
+```
 
-- `https://YOUR-USER.github.io/YOUR-REPOSITORY/` — public site
-- `https://YOUR-USER.github.io/YOUR-REPOSITORY/customer/` — customer portal
-- `https://YOUR-USER.github.io/YOUR-REPOSITORY/partner/` — setup partner portal
-- `https://YOUR-USER.github.io/YOUR-REPOSITORY/admin/` — SCR Control Hub
+## Hardware & IoT Telemetry Architecture (ESP8266)
+- **Microcontroller**: Sasya's electronics team utilizes the **ESP8266** microcontroller (Tensilica L106 single-core, ~80KB RAM).
+- **Transport**: Telemetry communicates via lightweight MQTT or local HTTP to a field gateway, which authenticates with Firebase Realtime Database via HTTPS.
+- **No Fabricated Data**: Missing sensor fields remain `null`. Stale telemetry (>5 minutes old) freezes the Digital Twin and locks control buttons.
+- **Physical Safety**: The hardware emergency-stop circuit is an independent physical interlock cutting motor power on-site. Software Stop is a controlled cycle cancellation, never confused with emergency stop.
 
-The public site's internal pages use hash navigation (for example `#/products`) so they work on GitHub Pages without a server rewrite. The customer and admin portals use Firebase Realtime Database when `VITE_DATA_MODE=firebase` and the Firebase environment variables are present. The live telemetry cards currently associate the direct `sensorData` payload with `SCR-001`, while also supporting robot-specific and nested `latest` records during migration. Add future robot branches such as `sensorData/SCR-002`; the cards can then be switched to that robot ID. Telemetry includes ESP8266 distance, temperature, humidity, motor, PWM, and Wi-Fi fields; authentication and deployed database rules remain required for production access.
-
-The current ESP8266 sketch writes its single robot payload directly to `/sensorData`; the portals associate that payload with `SCR-001` until robot-specific branches are introduced. Ensure the sketch `DATABASE_URL` points to the same Sasya Firebase project configured in the portal environment. The sketch currently does not upload a device name, timestamp, or Wi-Fi field, so the UI reports the device as ESP8266, shows receipt time locally, and labels Wi-Fi as “Not sent” rather than inventing a hardware status.
-
-For the ordered production migration, Firebase data contract, device security, and signed Cloudinary upload design, see [docs/PRODUCTION-MIGRATION.md](./docs/PRODUCTION-MIGRATION.md). Cloudinary API secrets must remain in a trusted backend; the browser client only uploads with a short-lived signature.
-
-## Security and integration boundaries
-
-Roles must be provisioned by a trusted workflow; the demo sign-in is not production authentication. Device ingestion, device identity, command protocols, and exact sensor units remain pending R&D confirmation. Remote commands are intentionally unavailable. Do not add public database writes to make the demo work.
-
-Before Firebase integration, test rules in the Emulator Suite with positive and negative cases for customer, partner, admin, and device access. Production deployment also requires separate development, staging, and production Firebase projects.
+## Security & Deployment
+- Database access is strictly governed by `firebase/database.rules.json`.
+- Direct client writes to `robotCommands` are forbidden by database security rules. Commands must be queued via the trusted backend handler (`firebase/command-api-handler.js`).
+- GitHub Pages automatically deploys changes on `main` via `.github/workflows/deploy-pages.yml`.

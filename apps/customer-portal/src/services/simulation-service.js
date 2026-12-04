@@ -724,14 +724,40 @@ class SimulationService {
 
   subscribeTelemetry(callback) {
     this.telemetryListeners.add(callback);
-    // Emit immediate packet
-    callback(this.getLatestTelemetry());
+    // Emit immediate packet asynchronously to avoid re-entrant synchronous recursion during UI binding
+    const current = this.getLatestTelemetry();
+    if (typeof queueMicrotask === 'function') {
+      queueMicrotask(() => {
+        if (this.telemetryListeners.has(callback)) {
+          callback(current);
+        }
+      });
+    } else {
+      setTimeout(() => {
+        if (this.telemetryListeners.has(callback)) {
+          callback(current);
+        }
+      }, 0);
+    }
     return () => this.telemetryListeners.delete(callback);
   }
 
   subscribeState(callback) {
     this.stateListeners.add(callback);
-    callback(this.getSimulationState());
+    const current = this.getSimulationState();
+    if (typeof queueMicrotask === 'function') {
+      queueMicrotask(() => {
+        if (this.stateListeners.has(callback)) {
+          callback(current);
+        }
+      });
+    } else {
+      setTimeout(() => {
+        if (this.stateListeners.has(callback)) {
+          callback(current);
+        }
+      }, 0);
+    }
     return () => this.stateListeners.delete(callback);
   }
 

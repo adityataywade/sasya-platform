@@ -25,6 +25,7 @@ export default [
         URL: 'readonly',
         process: 'readonly',
         alert: 'readonly',
+        queueMicrotask: 'readonly',
       },
     },
   },

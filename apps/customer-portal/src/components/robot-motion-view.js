@@ -116,6 +116,7 @@ let currentMotionView = 'twin';
  */
 export function renderRobotMotion(telemetry, robot = {}, options = {}) {
   const activeView = options.activeView || currentMotionView || 'twin';
+  const isProtoView = activeView === 'proto' || activeView === 'prototype';
   const posData = validatePositionTelemetry(telemetry);
   const fresh = telemetry?.connectivity?.isLive ?? isFresh(telemetry?.timestamp);
   const rawStatus = (telemetry?.operation?.state || telemetry?.status || robot?.status || 'unknown').toLowerCase();
@@ -624,22 +625,35 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
       </div>
 
       <!-- VIEW B: PHYSICAL PROTOTYPE VERIFICATION -->
-      <div class="vis-view-panel ${activeView === 'prototype' ? 'is-visible' : 'is-hidden'}" id="vis-panel-proto" role="tabpanel" aria-labelledby="tab-vis-proto">
+      <div class="vis-view-panel ${isProtoView ? 'is-visible' : 'is-hidden'}" id="vis-panel-proto" role="tabpanel" aria-labelledby="tab-vis-proto">
         <div class="proto-reference-container">
           <div class="proto-video-column">
             <div class="proto-video-wrapper">
+              ${isProtoView ? `
               <video
                 src="/assets/prototype-video.mp4"
                 poster="/assets/sasya.png"
                 controls
-                playsinline
+                autoplay
+                loop
                 muted
-                preload="metadata"
+                playsinline
+                preload="auto"
                 class="proto-video-element"
                 title="SCR Alpha Mini Solar Cleaning Robot Field Prototype Demonstration"
               >
                 Your browser does not support HTML5 video streaming.
               </video>
+              ` : `
+              <div class="proto-video-poster-box">
+                <img
+                  src="/assets/sasya.png"
+                  alt="SCR Alpha Mini Field Prototype"
+                  class="proto-video-element"
+                  style="opacity: 0.9;"
+                />
+              </div>
+              `}
             </div>
             <div class="proto-video-caption">
               <strong>SCR Alpha Mini Prototype</strong> · Operational validation on active utility-scale photovoltaic string array.
@@ -703,7 +717,14 @@ let isGlobalListenerBound = false;
  * Binds interactivity (view switcher tabs) for the robot motion view component.
  * Uses global document event delegation so innerHTML updates never break clicks.
  */
-export function bindRobotMotionView() {
+export function bindRobotMotionView(root) {
+  const container = root || document;
+  const activeVideo = container.querySelector('#vis-panel-proto.is-visible video');
+  if (activeVideo) {
+    activeVideo.muted = true;
+    activeVideo.play().catch(() => {});
+  }
+
   if (isGlobalListenerBound) return;
   isGlobalListenerBound = true;
 
@@ -733,5 +754,56 @@ export function bindRobotMotionView() {
       panel.classList.toggle('is-visible', isMatch);
       panel.classList.toggle('is-hidden', !isMatch);
     });
+
+    const videoWrapper = visCard.querySelector('.proto-video-wrapper');
+    if (videoWrapper) {
+      if (targetTab === 'proto') {
+        let vid = videoWrapper.querySelector('video');
+        if (!vid) {
+          videoWrapper.innerHTML = `
+            <video
+              src="/assets/prototype-video.mp4"
+              poster="/assets/sasya.png"
+              controls
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+              class="proto-video-element"
+              title="SCR Alpha Mini Solar Cleaning Robot Field Prototype Demonstration"
+            >
+              Your browser does not support HTML5 video streaming.
+            </video>
+          `;
+          vid = videoWrapper.querySelector('video');
+        }
+        if (vid) {
+          vid.muted = true;
+          vid.play().catch(() => {});
+        }
+      } else {
+        const existingVid = videoWrapper.querySelector('video');
+        if (existingVid) {
+          try {
+            existingVid.pause();
+            existingVid.removeAttribute('src');
+            existingVid.load();
+          } catch {
+            // Teardown safety
+          }
+          videoWrapper.innerHTML = `
+            <div class="proto-video-poster-box">
+              <img
+                src="/assets/sasya.png"
+                alt="SCR Alpha Mini Field Prototype"
+                class="proto-video-element"
+                style="opacity: 0.9;"
+              />
+            </div>
+          `;
+        }
+      }
+    }
   });
 }

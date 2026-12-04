@@ -339,12 +339,9 @@ function renderEventRows(events = []) {
 }
 
 /**
- * Binds interactivity for the Simulation Lab page.
+ * Safely unbinds all active simulation subscriptions.
  */
-export function bindSimulationPage(root, onRequestUpdate) {
-  if (!root) return;
-
-  // Unsubscribe old listeners if already bound
+export function unbindSimulationPage() {
   if (typeof activeUnsubscribe === 'function') {
     activeUnsubscribe();
     activeUnsubscribe = null;
@@ -352,6 +349,18 @@ export function bindSimulationPage(root, onRequestUpdate) {
   if (typeof activeEventUnsubscribe === 'function') {
     activeEventUnsubscribe();
     activeEventUnsubscribe = null;
+  }
+}
+
+/**
+ * Binds interactivity for the Simulation Lab page.
+ */
+export function bindSimulationPage(root, onRequestUpdate) {
+  if (!root) return;
+  const simContainer = root.querySelector('.simulation-lab-page');
+  if (!simContainer) {
+    unbindSimulationPage();
+    return;
   }
 
   // Bind simulation lifecycle buttons
@@ -414,20 +423,25 @@ export function bindSimulationPage(root, onRequestUpdate) {
     URL.revokeObjectURL(url);
   });
 
-  // Subscribe to live telemetry and event updates to refresh the UI
-  activeUnsubscribe = simulationService.subscribeTelemetry(() => {
-    // Only re-render if the simulation page is currently active in the DOM
-    if (root.querySelector('.simulation-lab-page')) {
-      onRequestUpdate?.();
-    }
-  });
-
-  activeEventUnsubscribe = simulationService.subscribeEvents(() => {
-    if (root.querySelector('.simulation-lab-page')) {
-      const tbody = root.querySelector('#sim-event-table-body');
-      if (tbody) {
-        tbody.innerHTML = renderEventRows(simulationService.eventLog);
+  // Subscribe to live telemetry and event updates to refresh the UI (only if not already subscribed)
+  if (!activeUnsubscribe) {
+    activeUnsubscribe = simulationService.subscribeTelemetry(() => {
+      // Only re-render if the simulation page is currently active in the DOM
+      if (root.querySelector('.simulation-lab-page')) {
+        onRequestUpdate?.();
       }
-    }
-  });
+    });
+  }
+
+  if (!activeEventUnsubscribe) {
+    activeEventUnsubscribe = simulationService.subscribeEvents(() => {
+      if (root.querySelector('.simulation-lab-page')) {
+        const tbody = root.querySelector('#sim-event-table-body');
+        if (tbody) {
+          tbody.innerHTML = renderEventRows(simulationService.eventLog);
+        }
+      }
+    });
+  }
 }
+

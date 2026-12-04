@@ -119,6 +119,10 @@ export async function signOutFirebase() {
 export async function getCurrentFirebaseUser() {
   const auth = await getAuth();
   if (!auth) return null;
+  if (typeof auth.authStateReady === 'function') {
+    await auth.authStateReady();
+    return auth.currentUser;
+  }
   if (auth.currentUser) return auth.currentUser;
 
   const { onAuthStateChanged } = await import('firebase/auth');

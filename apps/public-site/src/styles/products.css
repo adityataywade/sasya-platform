@@ -1,0 +1,528 @@
+/**
+ * Sasya Innovations Public Site — SCR Alpha A1 Product Page Styles
+ */
+
+/* ── Section 1: Product Hero ───────────────────────────────────────────────── */
+
+.product-hero {
+  background-color: var(--color-navy);
+  color: var(--ink-on-dark);
+  padding-block: clamp(var(--space-8), 7vw, var(--space-10));
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.product-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(var(--space-6), 5vw, var(--space-9));
+  align-items: center;
+}
+
+.product-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.product-hero-title {
+  margin-top: var(--space-4);
+  color: var(--color-white);
+}
+
+.product-hero-desc {
+  margin-top: var(--space-4);
+  max-width: 54ch;
+  font-size: var(--text-lead);
+  color: var(--ink-on-dark-muted);
+}
+
+.product-hero-visual {
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-steel);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.product-hero-visual-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background-color: rgba(16, 31, 48, 0.72);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.product-hero-visual-body {
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+  background-color: #0d1a29;
+}
+
+.product-hero-svg {
+  width: 100%;
+  height: auto;
+}
+
+.product-hero-visual-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-on-dark-muted);
+}
+
+/* ── Section 2: Interactive 3D Viewer ──────────────────────────────────────── */
+
+.viewer-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.viewer-canvas-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  background-color: #0d1a29;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.viewer-viewport {
+  position: relative;
+  min-height: 440px;
+  height: clamp(380px, 52vh, 540px);
+  background-color: #0d1a29;
+}
+
+.product-viewer-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.product-viewer-canvas:active {
+  cursor: grabbing;
+}
+
+.viewer-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background-color: rgba(13, 26, 41, 0.92);
+  color: var(--color-soft-green);
+}
+
+.viewer-loader[hidden] {
+  display: none;
+}
+
+.viewer-loader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-navy);
+}
+
+.viewer-fallback {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-5);
+  display: grid;
+  place-items: center;
+  background-color: #0d1a29;
+  color: var(--ink-on-dark-muted);
+  text-align: center;
+}
+
+.viewer-fallback[hidden] {
+  display: none;
+}
+
+.viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-navy);
+  border-top: 1px solid var(--border-dark);
+  color: var(--ink-on-dark);
+}
+
+.viewer-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.viewer-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-steel);
+  color: var(--ink-on-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.viewer-ctrl-btn:hover {
+  border-color: var(--color-soft-green);
+  background-color: var(--color-steel-hover);
+}
+
+.viewer-ctrl-btn[aria-pressed='true'] {
+  border-color: var(--color-green);
+  background-color: var(--color-green-accessible);
+  color: var(--color-white);
+}
+
+.viewer-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-cream-subtle);
+}
+
+.viewer-part-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.viewer-part-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--ink-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.viewer-part-btn:hover {
+  border-color: var(--color-steel);
+}
+
+.viewer-part-btn.is-active {
+  border-color: var(--color-green);
+  background-color: var(--color-soft-green-tint);
+  color: var(--color-green-dark);
+}
+
+.viewer-part-detail {
+  margin-top: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background-color: var(--color-white);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.viewer-part-detail h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.viewer-part-detail p {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+/* ── Section 3: Product Components ─────────────────────────────────────────── */
+
+.subsystem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.subsystem-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  transition: transform var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.subsystem-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-steel);
+  box-shadow: var(--shadow-sm);
+}
+
+.subsystem-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.subsystem-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.subsystem-card p {
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+/* ── Section 4: Cleaning Workflow & Prototype Footage ──────────────────────── */
+
+.workflow-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(var(--space-6), 5vw, var(--space-8));
+  align-items: start;
+}
+
+.workflow-steps-stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.workflow-step-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--color-steel);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-subtle);
+}
+
+.workflow-step-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.workflow-step-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.workflow-step-card p {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.prototype-media-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-navy);
+  color: var(--ink-on-dark);
+  box-shadow: var(--shadow-md);
+}
+
+.prototype-media-card video {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background-color: #09131d;
+}
+
+.prototype-media-caption {
+  padding: var(--space-4) var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.prototype-media-caption strong {
+  color: var(--color-white);
+  font-size: 0.95rem;
+}
+
+.prototype-media-caption span {
+  color: var(--ink-on-dark-muted);
+  font-size: 0.84rem;
+}
+
+/* ── Section 5: Product Benefits ───────────────────────────────────────────── */
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.benefit-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-steel);
+}
+
+.benefit-item span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-soft-green);
+}
+
+.benefit-item h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.benefit-item p {
+  color: var(--ink-on-dark-muted);
+}
+
+/* ── Section 6: Engineering & Validation Pipeline ──────────────────────────── */
+
+.validation-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.validation-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+}
+
+.validation-stage-num {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--color-green-accessible);
+}
+
+.validation-stage h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.validation-stage p {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+/* ── Section 7: Technical Specs Dual Stack ─────────────────────────────────── */
+
+.tech-specs-stack {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* ── Section 8: Planning Estimate + Direct Product Enquiry ─────────────────── */
+
+.product-enquiry-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.enquiry-panel {
+  background-color: var(--color-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+}
+
+.enquiry-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.estimate-disclaimer {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-steel);
+  background-color: var(--color-cream-subtle);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 1024px) {
+  .viewer-shell,
+  .product-hero-grid,
+  .workflow-split,
+  .product-enquiry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .validation-pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .subsystem-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .viewer-viewport {
+    min-height: 320px;
+    height: 340px;
+  }
+
+  .subsystem-grid,
+  .benefits-grid,
+  .validation-pipeline {
+    grid-template-columns: 1fr;
+  }
+}
+

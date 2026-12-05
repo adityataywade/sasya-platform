@@ -1,0 +1,103 @@
+/**
+ * Sasya Innovations Public Site — Contact Page Layout & Channel Styles
+ */
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(var(--space-6), 5vw, var(--space-9));
+  align-items: start;
+}
+
+.contact-sidebar {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.contact-channels-card {
+  padding: var(--space-6);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-navy);
+  color: var(--ink-on-dark);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.contact-channel-item {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-dark);
+}
+
+.contact-channel-item:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.contact-channel-item dt {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-soft-green);
+}
+
+.contact-channel-item dd {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--color-white);
+  overflow-wrap: anywhere;
+}
+
+.contact-channel-item a {
+  text-decoration: underline;
+  text-decoration-color: var(--border-dark);
+  text-underline-offset: 3px;
+}
+
+.contact-channel-item a:hover {
+  color: var(--color-soft-green);
+}
+
+.contact-topics-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.contact-topic-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--ink-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.contact-topic-btn:hover {
+  border-color: var(--color-steel);
+}
+
+.contact-topic-btn.is-active {
+  border-color: var(--color-green);
+  background-color: var(--color-soft-green-tint);
+  color: var(--color-green-dark);
+}
+
+@media (max-width: 960px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+}
+

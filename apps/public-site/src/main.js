@@ -1,113 +1,174 @@
-import '@sasya/shared-ui/styles.css';
-import { createHeader, createFooter, createMobileMenu, initMobileMenu } from '@sasya/shared-ui';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/layout.css';
+import './styles/components.css';
+import './styles/home.css';
+import './styles/products.css';
+import './styles/company-pages.css';
+import './styles/contact.css';
 
-const pages = {
-  home: {
-    title: 'Smartly made, with love.',
-    intro: 'Sasya Innovations explores practical robotics and connected systems for a cleaner, more resilient energy future.',
-    body: `<section class="section public-intro"><div class="container"><div class="section-heading"><span class="eyebrow">What we are building</span><h2>Useful technology for a changing world.</h2><p class="section-intro">We bring hardware, software, and renewable energy together to make complex work feel simpler.</p></div><div class="grid grid-3">
-      <article class="card feature-card"><div class="feature-icon">✦</div><h3>Robotics</h3><p>We are developing the SCR Alpha A1 solar panel cleaning robot as an engineering project in active validation.</p><a class="text-link" href="#/products">See the concept <span>→</span></a></article>
-      <article class="card feature-card"><div class="feature-icon">⌁</div><h3>Connected systems</h3><p>Telemetry and operations software are being designed to support responsible field testing and service workflows.</p><a class="text-link" href="#/rnd">Explore our R&D <span>→</span></a></article>
-      <article class="card feature-card"><div class="feature-icon">◎</div><h3>Research-led</h3><p>Our work brings embedded electronics, software, and renewable-energy applications together.</p><a class="text-link" href="#/about">Meet Sasya <span>→</span></a></article>
-    </div></div></section>
-    <section class="section product-feature"><div class="container product-feature-grid"><div><span class="eyebrow">SCR Alpha A1</span><h2>Automation for solar care.</h2><p class="section-intro">A planned solar panel cleaning robot, designed around thoughtful engineering and honest progress. Hardware and communication details remain under R&D validation.</p><a class="btn btn-primary" href="#/products">Explore the product <span class="btn-arrow">↗</span></a></div><div class="product-visual" aria-label="Illustration of the SCR Alpha A1 robot"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="robot-card"><span class="robot-status"><i></i> R&D CONCEPT</span><div class="robot-illustration"><div class="robot-sun"></div><div class="robot-body"><span></span><span></span><span></span></div><div class="robot-wheel wheel-one"></div><div class="robot-wheel wheel-two"></div></div><div class="robot-card-footer"><strong>SCR Alpha A1</strong><span>Solar care, reimagined.</span></div></div></div></div></section>
-    <section class="section proof-section"><div class="container proof-grid"><div class="proof-number">01</div><div><span class="eyebrow">Our approach</span><h2>Build carefully. Share honestly.</h2></div><p>Every idea starts as a question, becomes a prototype, and earns its place through testing. We keep the journey visible so useful innovation can move forward with trust.</p></div></section>`
-  },
-  about: { title:'Curiosity with purpose.', intro:'Sasya Innovations is focused on useful technology, renewable energy, and careful engineering.', body:'<section class="section"><div class="container grid grid-2"><div class="card"><h3>Our direction</h3><p>Build technology that is understandable, maintainable, and grounded in real-world needs.</p></div><div class="card"><h3>Our values</h3><p>Curiosity, honesty about what is known, and respect for the people who use and maintain our systems.</p></div></div></section>' },
-  products: { title:'Meet SCR-001', intro:'A solar-panel cleaning robot concept from Sasya Innovations, being shaped through careful research and engineering.', body:`<section class="product-page">
-    <section class="product-hero-section"><div class="container product-page-intro"><div><span class="eyebrow">Our first product concept</span><h2>Cleaner panels.<br><em>More possibility.</em></h2><p>SCR-001 is a proposed robotic platform for solar-panel cleaning. We are developing the concept and validating the engineering before making production or performance promises.</p><a class="btn btn-primary" href="#estimate">Configure an estimate <span class="btn-arrow">↓</span></a></div><div class="product-badge"><span class="product-badge-line"></span><strong>SCR<br><b>001</b></strong><small>IN DEVELOPMENT</small></div></div></section>
-    <section class="section slider-section"><div class="container"><div class="section-heading-row public-section-heading"><div><span class="eyebrow">See the idea in motion</span><h2>From dusty to ready.</h2></div></div><div class="product-slider product-video-slider" id="product-slider"><video class="product-video" controls autoplay muted loop playsinline preload="metadata" aria-label="SCR-001 solar panel cleaning robot concept in motion"><source src="./assets/slider video.mp4" type="video/mp4">Your browser does not support the product video.</video></div></div></section>
-    <section class="section process-section"><div class="container"><div class="section-heading"><span class="eyebrow">How it is being shaped</span><h2>A product process built on proof.</h2></div><div class="process-grid"><article><span>01</span><h3>Understand the surface</h3><p>Panel dimensions, layout, angle, and site conditions inform the right configuration.</p></article><article><span>02</span><h3>Configure the robot</h3><p>Choose the operating assumptions and components that fit your solar installation.</p></article><article><span>03</span><h3>Review the estimate</h3><p>Receive a planning estimate, then talk with Sasya before any purchase decision.</p></article></div></div></section>
-    <section class="section estimate-section" id="estimate"><div class="container estimate-layout"><div class="estimate-intro"><span class="eyebrow">Plan your configuration</span><h2>Get a starting estimate.</h2><p>Use your solar-panel details to explore a preliminary project estimate. This is not a quote, and final pricing will depend on validated specifications and a site discussion.</p><div class="estimate-note"><span>✦</span><p><strong>Early-stage planning tool</strong><br>SCR-001 is not commercially available yet.</p></div></div><form class="estimate-card" id="estimate-form"><div class="estimate-form-header"><strong>Configure SCR-001</strong><span>INR · estimated</span></div><div class="form-grid"><div class="field"><label for="panel-length">Panel length (m)</label><input id="panel-length" type="number" min="0.5" step="0.1" value="2" required></div><div class="field"><label for="panel-width">Panel width (m)</label><input id="panel-width" type="number" min="0.5" step="0.1" value="1" required></div><div class="field"><label for="panel-count">Number of panels</label><input id="panel-count" type="number" min="1" step="1" value="100" required></div><div class="field"><label for="installation">Installation setting</label><select id="installation"><option value="1">Standard ground / accessible roof</option><option value="1.12">Complex roof access (+12%)</option><option value="1.2">High-angle / specialist access (+20%)</option></select></div><div class="field full"><label for="cleaning-system">Cleaning system</label><select id="cleaning-system"><option value="0">Combined brush + water concept</option><option value="35000">Add water recovery module (+₹35,000)</option><option value="18000">Brush-first configuration (+₹18,000)</option></select></div></div><div class="estimate-total"><span>Preliminary estimate</span><strong id="estimate-total">₹2,85,000</strong><small>Includes concept robot configuration. Excludes tax, delivery, installation, and final engineering changes.</small></div><button class="btn btn-primary" type="submit">Prepare my enquiry <span class="btn-arrow">↗</span></button><div class="notice" id="estimate-status" hidden></div></form></div></section>
-  </section>` },
-  rnd: { title:'Sasya R&D', intro:'Embedded systems, solar automation, and software are being explored as one connected engineering problem.', body:'<section class="section"><div class="container"><div class="card"><h3>Current focus</h3><p>ESP32-S3 firmware architecture, sensor validation, robot mechanics, telemetry contracts, and operational dashboards.</p></div></div></section>' },
-  careers: { title:'Build what matters.', intro:'We welcome interest from people who care about engineering, electronics, software, operations, and renewable energy.', body:'<section class="section"><div class="container card"><h3>Expression of interest</h3><p class="muted">There are no published open positions at this time. Use the contact page to share your area of interest; submission is not delivered until a real service is configured.</p><a class="btn btn-outline" href="#/contact">Contact Sasya</a></div></section>' },
-  contact: { title:'Start a conversation.', intro:'Share a business, engineering, or partnership enquiry with the Sasya team.', body:'<section class="section"><div class="container card"><form id="contact-form" class="form-grid"><div class="field"><label for="name">Name or business</label><input id="name" required /></div><div class="field"><label for="email">Email</label><input id="email" type="email" required /></div><div class="field"><label for="type">Enquiry type</label><select id="type"><option>Product enquiry</option><option>Partnership</option><option>Careers</option><option>Other</option></select></div><div class="field full"><label for="message">Message</label><textarea id="message" required></textarea></div><div class="field full"><button class="btn btn-primary" type="submit">Prepare enquiry</button><div id="form-status" class="notice" hidden></div></div></form></div></section>' }
+import {
+  createHeader,
+  createFooter,
+  createMobileMenu,
+  initMobileMenu,
+} from '@sasya/shared-ui';
+
+import {
+  NAV_ITEMS,
+  FOOTER_CONFIG,
+} from './data/site-config.js';
+
+import { renderHomePage, mountHomePage } from './pages/home-page.js';
+import { renderProductsPage, mountProductsPage } from './pages/products-page.js';
+import { renderAboutPage, mountAboutPage } from './pages/about-page.js';
+import { renderRndPage, mountRndPage } from './pages/rnd-page.js';
+import { renderCareersPage, mountCareersPage } from './pages/careers-page.js';
+import { renderContactPage, mountContactPage } from './pages/contact-page.js';
+
+let activePageCleanup = null;
+
+const syncHeaderScroll = () => {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+  header.classList.toggle('is-scrolled', window.scrollY > 12);
 };
 
-function render() {
-  const routeHash = location.hash === '' || location.hash === '#/' || location.hash.startsWith('#/');
-  if (!routeHash) {
-    const target = document.getElementById(location.hash.slice(1));
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    return;
+window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+
+const pageConfigs = {
+  home: {
+    title: 'Sasya Innovations — Autonomous Solar Robotics',
+    description:
+      'Sasya Innovations develops intelligent robotics and connected telemetry systems for solar energy care, led by SCR Alpha A1.',
+  },
+  about: {
+    title: 'About Sasya Innovations — Engineering & Philosophy',
+    description:
+      'Learn about Sasya Innovations’ mission, vision, engineering philosophy, and journey building renewable-energy robotics.',
+  },
+  products: {
+    title: 'SCR Alpha A1 — Solar-Panel Cleaning Robot | Sasya Innovations',
+    description:
+      'Explore SCR Alpha A1 (prototype SCR-001): interactive 3D concept viewer, dry-sweep architecture, validation status, and planning estimator.',
+  },
+  rnd: {
+    title: 'Sasya R&D — Embedded Systems & Connected Telemetry',
+    description:
+      'Inside Sasya R&D: solar automation mechanics, ESP8266/ESP32-S3 control architecture, telemetry contracts, and engineering validation.',
+  },
+  careers: {
+    title: 'Careers — Sasya Innovations',
+    description:
+      'Explore engineering areas of interest and submit an expression of interest to collaborate with Sasya Innovations.',
+  },
+  contact: {
+    title: 'Contact — Sasya Innovations',
+    description:
+      'Connect with Sasya Innovations for general, product, partnership, engineering collaboration, or careers enquiries.',
+  },
+};
+
+function syncDocumentSeo(page) {
+  document.title = page.title;
+  const descMeta = document.querySelector('meta[name="description"]');
+  if (descMeta) descMeta.setAttribute('content', page.description);
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute('content', page.title);
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc) ogDesc.setAttribute('content', page.description);
+}
+
+function parseRoute() {
+  const rawHash = location.hash || '#/';
+  if (!rawHash.startsWith('#/')) {
+    return { key: 'home', section: rawHash.slice(1) };
   }
-  const key = location.hash.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '') || 'home';
-  const page = pages[key] || pages.home;
-  document.title = `${page.title} — Sasya Innovations`;
+  const [pathPart, queryPart = ''] = rawHash.slice(2).split('?');
+  const key = pathPart.replace(/^\/+|\/+$/g, '') || 'home';
+  const params = new URLSearchParams(queryPart);
+  return { key: pageConfigs[key] ? key : 'home', section: params.get('section') || '' };
+}
+
+function render() {
+  activePageCleanup?.();
+  activePageCleanup = null;
+
+  const { key, section } = parseRoute();
+  const page = pageConfigs[key];
+  syncDocumentSeo(page);
+
   const app = document.querySelector('#app');
+  if (!app) return;
+
   app.className = 'public-site-app';
   app.innerHTML = '';
-  app.append(createHeader({
-    currentPage:key,
-    navItems: [
-      { label:'HOME', href:'#/', id:'home' },
-      { label:'ABOUT', href:'#/about', id:'about' },
-      { label:'PRODUCTS', href:'#/products', id:'products' },
-      { label:'SASYA R&D', href:'#/rnd', id:'rnd' },
-      { label:'CAREERS', href:'#/careers', id:'careers' },
-      { label:'CONTACT', href:'#/contact', id:'contact' }
-    ],
-    logoHref:'#/'
-  }));
-  const main = document.createElement('main');
-  main.innerHTML = `<section class="hero"><div class="hero-glow hero-glow-one"></div><div class="hero-glow hero-glow-two"></div><div class="container hero-content"><div class="hero-copy"><span class="eyebrow">Sasya Innovations</span><h1>${page.title}</h1><p>${page.intro}</p><div class="actions">${key === 'home' ? '<a class="btn btn-primary" href="#/products">Discover SCR Alpha A1 <span class="btn-arrow">↗</span></a><a class="btn btn-secondary" href="#/contact">Talk to us</a>' : '<a class="btn btn-primary" href="#/contact">Make an enquiry <span class="btn-arrow">↗</span></a>'}</div></div><div class="hero-mark" aria-hidden="true"><div class="hero-mark-ring ring-large"></div><div class="hero-mark-ring ring-small"></div><div class="hero-mark-core"><span></span><span></span><span></span></div><span class="hero-mark-label">IDEAS<br><b>IN MOTION</b></span></div></div></section>${page.body}`;
-  const footer = createFooter();
-  footer.querySelectorAll('a[href^="/"]').forEach((link) => {
-    link.href = `#${link.getAttribute('href')}`;
+
+  const skipLink = document.createElement('a');
+  skipLink.href = '#main-content';
+  skipLink.className = 'skip-link';
+  skipLink.textContent = 'Skip to main content';
+
+  const header = createHeader({
+    currentPage: key,
+    navItems: NAV_ITEMS,
+    logoHref: '#/',
+    logoSrc: './assets/sasya.png',
   });
+
+  const main = document.createElement('main');
+  main.id = 'main-content';
+  main.className = 'page-transition';
+  main.tabIndex = -1;
+
+  if (key === 'home') {
+    main.innerHTML = renderHomePage();
+  } else if (key === 'products') {
+    main.innerHTML = renderProductsPage();
+  } else if (key === 'about') {
+    main.innerHTML = renderAboutPage();
+  } else if (key === 'rnd') {
+    main.innerHTML = renderRndPage();
+  } else if (key === 'careers') {
+    main.innerHTML = renderCareersPage();
+  } else if (key === 'contact') {
+    main.innerHTML = renderContactPage();
+  }
+
+  const footer = createFooter(FOOTER_CONFIG);
   const mobileMenu = createMobileMenu({
     currentPage: key,
-    navItems: [
-      { label:'HOME', href:'#/', id:'home' },
-      { label:'ABOUT', href:'#/about', id:'about' },
-      { label:'PRODUCTS', href:'#/products', id:'products' },
-      { label:'SASYA R&D', href:'#/rnd', id:'rnd' },
-      { label:'CAREERS', href:'#/careers', id:'careers' },
-      { label:'CONTACT', href:'#/contact', id:'contact' }
-    ]
+    navItems: NAV_ITEMS,
+    logoHref: '#/',
+    logoSrc: './assets/sasya.png',
   });
-  app.append(main, footer, mobileMenu);
+
+  app.append(skipLink, header, main, footer, mobileMenu);
   initMobileMenu();
-  const instagram = footer.querySelector('a[aria-label="Instagram"]');
-  if (instagram) { instagram.href = 'https://www.instagram.com/aditya_taywade123'; instagram.target = '_blank'; instagram.rel = 'noreferrer'; instagram.title = 'Follow Sasya Innovations on Instagram'; }
-  const logo = document.createElement('img');
-  logo.src = './assets/sasya.png';
-  logo.alt = 'Sasya Innovations';
-  logo.className = 'brand-logo-image';
-  document.querySelector('#header-logo svg')?.replaceWith(logo.cloneNode());
-  footer.querySelector('.footer-logo svg')?.replaceWith(logo);
-  setupProductPage();
-  document.querySelector('#contact-form')?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const status = document.querySelector('#form-status');
-    status.hidden = false;
-    status.textContent = 'Your enquiry is prepared locally. A delivery service must be configured before it can be sent.';
-  });
+  syncHeaderScroll();
+
+  if (key === 'home') {
+    activePageCleanup = mountHomePage();
+  } else if (key === 'products') {
+    activePageCleanup = mountProductsPage();
+  } else if (key === 'about') {
+    activePageCleanup = mountAboutPage();
+  } else if (key === 'rnd') {
+    activePageCleanup = mountRndPage();
+  } else if (key === 'careers') {
+    activePageCleanup = mountCareersPage();
+  } else if (key === 'contact') {
+    activePageCleanup = mountContactPage();
+  }
+
+  if (section) {
+    requestAnimationFrame(() => {
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
 }
-function setupProductPage() {
-  const estimateForm = document.querySelector('#estimate-form');
-  if (!estimateForm) return;
-  const total = document.querySelector('#estimate-total');
-  const inputs = ['panel-length', 'panel-width', 'panel-count', 'installation', 'cleaning-system'].map((id) => document.querySelector(`#${id}`));
-  const updateEstimate = () => {
-    const length = Number(inputs[0].value) || 0;
-    const width = Number(inputs[1].value) || 0;
-    const panels = Number(inputs[2].value) || 0;
-    const multiplier = Number(inputs[3].value) || 1;
-    const module = Number(inputs[4].value) || 0;
-    const area = length * width * panels;
-    const estimate = Math.max(150000, Math.round((180000 + (area * 420) + module) * multiplier / 1000) * 1000);
-    total.textContent = `₹${estimate.toLocaleString('en-IN')}`;
-  };
-  inputs.forEach((input) => input.addEventListener('input', updateEstimate));
-  estimateForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const status = document.querySelector('#estimate-status');
-    status.hidden = false;
-    status.textContent = `Your preliminary estimate is ${total.textContent}. Please contact Sasya Innovations at adityataywade.sasya@gmail.com to discuss the configuration.`;
-  });
-  updateEstimate();
-}
+
 window.addEventListener('hashchange', render);
 render();

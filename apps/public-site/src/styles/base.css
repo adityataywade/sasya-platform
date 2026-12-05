@@ -1,0 +1,278 @@
+/**
+ * Sasya Innovations Public Site — Base, Typography, Containers & Sections
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--ink-primary);
+  background-color: var(--color-cream);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-weight: 600;
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+
+.skip-link:focus {
+  left: var(--space-4);
+  top: var(--space-2);
+}
+
+/* ── Typography Hierarchy ──────────────────────────────────────────────────── */
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.display-hero,
+.hero h1 {
+  font-size: var(--text-hero);
+  font-weight: 700;
+  line-height: var(--lh-hero);
+  letter-spacing: var(--tracking-hero);
+}
+
+.heading-section,
+.section h2 {
+  font-size: var(--text-section);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.heading-card,
+.card h3 {
+  font-size: var(--text-card-title);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  letter-spacing: -0.015em;
+}
+
+.text-lead {
+  font-size: var(--text-lead);
+  line-height: var(--lh-body);
+  color: var(--ink-secondary);
+}
+
+.text-muted {
+  color: var(--ink-muted);
+}
+
+.tech-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Responsive Containers & Grid Primitives ───────────────────────────────── */
+
+.container {
+  width: min(var(--container-max), calc(100% - (var(--gutter-x) * 2)));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  width: min(var(--container-narrow), calc(100% - (var(--gutter-x) * 2)));
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(var(--space-6), 5vw, var(--space-10));
+  align-items: center;
+}
+
+/* ── Editorial & Cinematic Sections ────────────────────────────────────────── */
+
+.section {
+  padding-block: clamp(var(--space-8), 7vw, var(--space-11));
+}
+
+.section--white {
+  background-color: var(--color-white);
+  color: var(--ink-primary);
+}
+
+.section--cream {
+  background-color: var(--color-cream);
+  color: var(--ink-primary);
+}
+
+.section--navy {
+  background-color: var(--color-navy);
+  color: var(--ink-on-dark);
+}
+
+.section--steel {
+  background-color: var(--color-steel);
+  color: var(--ink-on-dark);
+}
+
+.section--navy .text-lead,
+.section--steel .text-lead {
+  color: var(--ink-on-dark-muted);
+}
+
+/* ── Progressive Motion & Page Entrance ────────────────────────────────────── */
+
+@keyframes page-enter {
+  from {
+    opacity: 0.92;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: page-enter var(--duration-base) var(--ease-standard) both;
+}
+
+.has-reveal-observer [data-reveal],
+.has-reveal-observer [data-reveal-single] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--duration-slow) var(--ease-standard) var(--reveal-delay, 0ms),
+    transform var(--duration-slow) var(--ease-standard) var(--reveal-delay, 0ms);
+}
+
+.has-reveal-observer [data-reveal].is-revealed,
+.has-reveal-observer [data-reveal-single].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Reduced Motion ────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-transition,
+  .has-reveal-observer [data-reveal],
+  .has-reveal-observer [data-reveal-single] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Responsive Breakpoints ────────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+

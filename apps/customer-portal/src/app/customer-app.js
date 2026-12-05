@@ -11,6 +11,7 @@ import { renderActivity, bindActivityPage } from '../pages/activity-page.js';
 import { renderProfile, bindProfilePage, resetProfilePageState } from '../pages/profile-page.js';
 import { renderSimulationPage, bindSimulationPage, unbindSimulationPage } from '../pages/simulation-page.js';
 import { renderNotFound } from '../pages/not-found-page.js';
+import { simulationService } from '../services/simulation-service.js';
 
 export async function startCustomerApp(root) {
   let authInitialized = false;
@@ -70,7 +71,8 @@ export async function startCustomerApp(root) {
       cleanupMediaElements();
 
       if (state.error) {
-        root.innerHTML = `<main class="auth-screen"><section class="auth-card"><p class="eyebrow">Customer portal</p><h1>We could not load your account</h1><p>${state.error}</p><button class="button button-primary" id="retry">Try again</button></section></main>`;
+        console.error('[CustomerPortal] Customer account data could not be loaded:', state.error);
+        root.innerHTML = `<main class="auth-screen"><section class="auth-card"><p class="eyebrow">Customer portal</p><h1>We could not load your account</h1><p>Please check your connection and try again. If the problem continues, contact your service partner.</p><button class="button button-primary" id="retry">Try again</button></section></main>`;
         root.querySelector('#retry')?.addEventListener('click', () => {
           state.error = null;
           load(true);
@@ -100,7 +102,11 @@ export async function startCustomerApp(root) {
             authInitialized = true;
             await load(true);
           } catch (error) {
-            root.querySelector('[data-error]').textContent = error.message;
+            console.warn('[CustomerPortal] Sign-in failed:', error);
+            root.querySelector('[data-error]').textContent =
+              error.message === 'This account is not permitted to use the customer portal.'
+                ? error.message
+                : 'We could not sign you in. Check your email and password, then try again.';
             button.disabled = false;
           }
         });
@@ -144,7 +150,9 @@ export async function startCustomerApp(root) {
         content = renderProfile(state.user, state.robots, state.profile);
         break;
       case 'simulation':
-        content = renderSimulationPage({ user: state.user });
+        content = simulationService.isSimulationEnabled()
+          ? renderSimulationPage({ user: state.user })
+          : renderNotFound(route.path);
         break;
       case 'not-found':
       default:
@@ -202,7 +210,9 @@ export async function startCustomerApp(root) {
     });
 
     // Wire SCR Alpha A1 simulation lab controls & telemetry subscription
-    bindSimulationPage(root, () => render());
+    if (simulationService.isSimulationEnabled()) {
+      bindSimulationPage(root, () => render());
+    }
 
     // Wire refresh buttons
     root.querySelector('#dashboard-refresh-action')?.addEventListener('click', () => {
@@ -331,7 +341,8 @@ export async function startCustomerApp(root) {
   };
 
   if (!isFirebaseConfigured()) {
-    state.error = 'Firebase Authentication is not configured. Configure the customer portal environment before running it.';
+    console.error('[CustomerPortal] Firebase Authentication is not configured.');
+    state.error = 'Customer sign-in is temporarily unavailable.';
     render();
     return;
   }
@@ -381,5 +392,5 @@ function renderAuthRestoringScreen() {
 }
 
 function renderLogin() {
-  return `<main class="auth-screen"><section class="auth-card"><p class="eyebrow">Sasya Innovations</p><h1>Customer portal</h1><p>Sign in to view your assigned robot and verified telemetry.</p><form><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" data-error role="alert"></p><button class="button button-primary" type="submit">Sign in</button></form></section></main>`;
+  return `<main class="auth-screen"><section class="auth-card"><p class="eyebrow">Sasya Innovations</p><h1>Customer portal</h1><p>Sign in to view your robot and recent cleaning activity.</p><form><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><p class="form-error" data-error role="alert"></p><button class="button button-primary" type="submit">Sign in</button></form></section></main>`;
 }

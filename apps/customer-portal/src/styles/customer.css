@@ -1222,6 +1222,20 @@ p {
   margin-bottom: 0;
 }
 
+.nominal-health-bar.status-unconfirmed {
+  background: var(--color-warning-bg);
+  border-color: rgba(166, 92, 0, 0.2);
+}
+
+.nominal-health-bar.status-unconfirmed .nominal-indicator {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.nominal-health-bar.status-unconfirmed .nominal-content strong {
+  color: var(--color-warning);
+}
+
 .nominal-indicator {
   width: 28px;
   height: 28px;

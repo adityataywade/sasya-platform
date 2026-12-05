@@ -101,8 +101,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
   }
 
   const sessionInfo = getAccountSessionInfo(user);
-  const displayName = profile?.displayName || profile?.fullName || profile?.name || user?.displayName || 'Authorized Customer';
-  const email = user?.email || profile?.email || 'customer@sasya.io';
+  const displayName = profile?.displayName || profile?.fullName || profile?.name || user?.displayName || 'Customer';
+  const email = user?.email || profile?.email || 'Not provided';
   const phone = profile?.phone || '';
   const company = profile?.company || profile?.organization || '';
   const address = profile?.address || '';
@@ -114,10 +114,10 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
   const siteNames = Array.from(
     new Set(robots.map((r) => r.siteName || r.installationSite).filter(Boolean))
   );
-  const primarySite = siteNames[0] || 'Registered Solar Installation';
+  const primarySite = siteNames[0] || 'Not provided';
 
   // Certified Service Partner from assigned equipment
-  const partnerName = robots.find((r) => r.partnerName)?.partnerName || 'Sasya Authorized Partner Network';
+  const partnerName = robots.find((r) => r.partnerName)?.partnerName || 'Service partner not assigned';
 
   // Customer notification preferences
   const notifPrefs = profile?.notificationPreferences || {
@@ -135,9 +135,9 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
       <!-- ── PAGE HEADER ──────────────────────────────────────── -->
       <header class="profile-header-section">
         <div class="page-intro">
-          <p class="eyebrow">Customer Account & Facility Settings</p>
+          <p class="eyebrow">Your account</p>
           <h1>Account Settings</h1>
-          <p>Manage your contact identity, notification subscriptions, and security credentials for your authorized solar facility.</p>
+          <p>Update your contact details, notification preferences, and sign-in security.</p>
         </div>
       </header>
 
@@ -151,13 +151,13 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
           <div class="profile-identity-cluster">
             <div class="profile-name-row">
               <h2>${escapeHtml(displayName)}</h2>
-              <span class="profile-badge-role">Verified Customer</span>
+              <span class="profile-badge-role">Customer account</span>
               <span class="status-badge ${isEmailVerified ? 'status-active' : 'status-warning'}" title="${isEmailVerified ? 'Firebase email verified' : 'Pending verification'}">
                 <span class="status-dot"></span>
                 ${isEmailVerified ? 'Email Verified' : 'Pending Verification'}
               </span>
               <span class="status-badge status-neutral">
-                Account Active
+                Signed in
               </span>
             </div>
 
@@ -173,10 +173,10 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
               ${
                 sessionInfo?.customerSince
                   ? `<span class="profile-session-tag">Customer Since: <strong>${escapeHtml(sessionInfo.customerSince)}</strong></span>`
-                  : `<span class="profile-session-tag">Account Status: <strong>Active</strong></span>`
+                  : `<span class="profile-session-tag">Account: <strong>Signed in</strong></span>`
               }
-              <span class="profile-session-tag">Last Sign-in: <strong>${escapeHtml(sessionInfo?.lastAuthenticated || 'Active Session')}</strong></span>
-              <span class="profile-session-tag">Assigned Fleet: <strong>${robots.length} ${robots.length === 1 ? 'Cleaning Robot' : 'Cleaning Robots'}</strong></span>
+              <span class="profile-session-tag">Last sign-in: <strong>${escapeHtml(sessionInfo?.lastAuthenticated || 'Current session')}</strong></span>
+              <span class="profile-session-tag">Robots: <strong>${robots.length}</strong></span>
             </div>
           </div>
         </div>
@@ -228,13 +228,13 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
             <div class="profile-detail-cell">
               <span class="detail-label">Mobile / Contact Phone</span>
               <strong class="detail-value">${phone ? escapeHtml(phone) : '<span class="empty-state-text">Not provided</span>'}</strong>
-              <small class="detail-hint">Field service arrival and emergency dispatch contact</small>
+              <small class="detail-hint">Used if your service partner needs to contact you</small>
             </div>
 
             <div class="profile-detail-cell full-width">
               <span class="detail-label">Company / Organisation</span>
               <strong class="detail-value">${company ? escapeHtml(company) : '<span class="empty-state-text">Not provided</span>'}</strong>
-              <small class="detail-hint">Registered solar asset entity</small>
+              <small class="detail-hint">Company or organization for this account</small>
             </div>
           </div>
         `
@@ -327,8 +327,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
       <section class="card profile-section-card" id="facility-info-section" aria-label="Registered Solar Facility">
         <div class="section-heading-with-action">
           <div>
-            <p class="eyebrow">Installation & Site Records</p>
-            <h2>Registered Solar Facility</h2>
+            <p class="eyebrow">Your installation</p>
+            <h2>Solar facility</h2>
           </div>
           <a
             href="mailto:${escapeHtml(CUSTOMER_SUPPORT_INFO.officialEmail)}?subject=${encodeURIComponent(`Facility Information Correction Request - ${displayName}`)}&body=${encodeURIComponent(`Customer Name: ${displayName}\nCustomer Email: ${email}\nSolar Facility: ${primarySite}\n\nRequested Correction Details:\n`)}"
@@ -340,7 +340,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>
-            Request Information Correction
+            Request a correction
           </a>
         </div>
 
@@ -351,9 +351,9 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
             </svg>
           </div>
           <div>
-            <strong>Verified Facility Records</strong>
+            <strong>Facility information</strong>
             <p>
-              To ensure mechanical safety boundaries and hardware warranty compliance, robot assignments and registered plant addresses are managed centrally by Sasya Engineering. Direct client editing is protected.
+              Facility details and robot assignments are managed by Sasya. Contact support if something needs to be updated.
             </p>
           </div>
         </div>
@@ -362,13 +362,13 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
           <div class="profile-detail-cell">
             <span class="detail-label">Primary Solar Facility</span>
             <strong class="detail-value">${escapeHtml(primarySite)}</strong>
-            <small class="detail-hint">${siteNames.length > 1 ? `${siteNames.length} registered sites` : 'Verified plant installation'}</small>
+            <small class="detail-hint">${siteNames.length > 1 ? `${siteNames.length} sites` : 'Registered installation'}</small>
           </div>
 
           <div class="profile-detail-cell">
-            <span class="detail-label">Certified Service Partner</span>
+            <span class="detail-label">Service partner</span>
             <strong class="detail-value">${escapeHtml(partnerName)}</strong>
-            <small class="detail-hint">Authorized on-site servicing & quarterly maintenance</small>
+            <small class="detail-hint">Contact for service and maintenance</small>
           </div>
 
           <div class="profile-detail-cell">
@@ -382,7 +382,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
             <strong class="detail-value">
               ${city || state ? `${escapeHtml(city)}${city && state ? ', ' : ''}${escapeHtml(state)} ${escapeHtml(postalCode)}`.trim() : '<span class="empty-state-text">Not provided</span>'}
             </strong>
-            <small class="detail-hint">Regional electrical inspection zone</small>
+            <small class="detail-hint">Installation area</small>
           </div>
         </div>
 
@@ -390,7 +390,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
           robots.length > 0
             ? `
           <div class="assigned-robots-chips-row">
-            <span class="chips-label">Assigned Cleaning Equipment (${robots.length}):</span>
+            <span class="chips-label">Your robots (${robots.length}):</span>
             ${robots
               .map(
                 (r) => `
@@ -405,7 +405,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
         `
             : `
           <div class="empty-robots-notice">
-            <span class="empty-state-text">No cleaning robots currently provisioned to this facility. Contact your administrator to assign hardware.</span>
+            <span class="empty-state-text">No robots are assigned to this facility yet. Contact your service partner if you think one is missing.</span>
           </div>
         `
         }
@@ -415,8 +415,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
       <section class="card profile-section-card" id="notification-preferences-section" aria-label="Notification Preferences">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Telemetry Subscriptions</p>
-            <h2>Operational Notifications</h2>
+            <p class="eyebrow">Stay informed</p>
+            <h2>Notifications</h2>
           </div>
         </div>
 
@@ -429,9 +429,9 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
             </svg>
           </div>
           <div>
-            <strong>Automated Notification Service Status</strong>
+            <strong>Email and text alerts are not available yet</strong>
             <p>
-              Direct email and SMS notification dispatch is currently in technical integration. Your saved preferences below are persisted securely and will automatically activate as soon as the external dispatch gateway is deployed.
+              You can save your preferences now. Alerts will begin when the notification service is available.
             </p>
           </div>
         </div>
@@ -449,8 +449,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
         <form id="form-notifications" class="settings-options-list">
           <label class="settings-option-item" for="toggle-cycleCompleted">
             <div>
-              <strong>Cleaning Run Completion Summaries</strong>
-              <p class="subtle">Receive run duration and panel count summary when an autonomous cycle completes.</p>
+              <strong>Cleaning complete</strong>
+              <p class="subtle">Get an alert when a cleaning run finishes.</p>
             </div>
             <input
               id="toggle-cycleCompleted"
@@ -463,8 +463,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
 
           <label class="settings-option-item" for="toggle-robotOffline">
             <div>
-              <strong>Equipment Offline & Telemetry Loss Alerts</strong>
-              <p class="subtle">Notify if cleaning robot ceases telemetry transmission for over 5 minutes.</p>
+              <strong>Robot connection issues</strong>
+              <p class="subtle">Get an alert if your robot stops sending updates.</p>
             </div>
             <input
               id="toggle-robotOffline"
@@ -477,8 +477,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
 
           <label class="settings-option-item" for="toggle-robotFault">
             <div>
-              <strong>Safety Interlock & Obstacle Obstruction Alerts</strong>
-              <p class="subtle">Immediate alert if an ultrasonic sensor detects persistent track blockage or emergency stop trips.</p>
+              <strong>Safety alerts</strong>
+              <p class="subtle">Get an alert if the robot reports an obstacle or emergency stop.</p>
             </div>
             <input
               id="toggle-robotFault"
@@ -491,8 +491,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
 
           <label class="settings-option-item" for="toggle-maintenanceReminder">
             <div>
-              <strong>Periodic Maintenance & Servicing Reminders</strong>
-              <p class="subtle">Advance notices before scheduled quarterly brush, wiper, and track maintenance visits.</p>
+              <strong>Service reminders</strong>
+              <p class="subtle">Get a reminder when scheduled maintenance is due.</p>
             </div>
             <input
               id="toggle-maintenanceReminder"
@@ -519,13 +519,13 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
       <section class="card profile-section-card" id="security-section" aria-label="Account Security">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Authentication & Access</p>
-            <h2>Account Security & Credentials</h2>
+            <p class="eyebrow">Sign-in and security</p>
+            <h2>Account security</h2>
           </div>
         </div>
 
         <p class="card-lead">
-          Manage your sign-in email, password, and active session. Passwords are encrypted directly through Firebase Authentication and are never stored in database records.
+          Manage your sign-in email, password, and active session. Your password is managed securely and is not shown here.
         </p>
 
         ${
@@ -558,7 +558,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
                 ${isEmailVerified ? 'Verified' : 'Verification Required'}
               </span>
             </div>
-            <small class="detail-hint">Primary Firebase Authentication identity. Email changes require administrative re-provisioning.</small>
+            <small class="detail-hint">Contact support if you need to change your email address.</small>
           </div>
 
           ${
@@ -584,8 +584,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
             ? `
           <div class="security-overview-box">
             <div class="security-meta-item">
-              <span class="sec-label">Authentication Method</span>
-              <strong class="sec-value">Firebase Email / Password</strong>
+              <span class="sec-label">Sign-in method</span>
+              <strong class="sec-value">Email and password</strong>
             </div>
             <div class="security-meta-item">
               <span class="sec-label">Last Authenticated</span>
@@ -597,7 +597,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
-                Change Account Password
+                Change password
               </button>
               <button
                 class="button button-ghost button-sm"
@@ -710,8 +710,8 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
         <!-- ── Sign Out Action ─────────────────────────────────── -->
         <div class="logout-cluster">
           <div class="logout-cluster-info">
-            <strong>Active Session Sign Out</strong>
-            <p>Disconnects active telemetry streams and signs your session out on this device.</p>
+            <strong>Sign out</strong>
+            <p>Sign out of the customer portal on this device.</p>
           </div>
 
           ${
@@ -748,7 +748,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
         <div class="section-heading">
           <div>
             <p class="eyebrow">Sasya Care</p>
-            <h2>Technical Support & Service</h2>
+            <h2>Support and service</h2>
           </div>
         </div>
 
@@ -761,13 +761,13 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
               </svg>
             </div>
             <div>
-              <span class="support-kicker">Verified Support Email</span>
+              <span class="support-kicker">Email support</span>
               <strong class="support-contact">
                 <a href="mailto:${escapeHtml(CUSTOMER_SUPPORT_INFO.officialEmail)}" class="text-link">
                   ${escapeHtml(CUSTOMER_SUPPORT_INFO.officialEmail)}
                 </a>
               </strong>
-              <p class="support-desc">Official engineering & customer enquiry channel.</p>
+              <p class="support-desc">Contact us with questions about your account or robot.</p>
             </div>
           </div>
 
@@ -778,9 +778,9 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
               </svg>
             </div>
             <div>
-              <span class="support-kicker">Certified Field Service</span>
+              <span class="support-kicker">On-site service</span>
               <strong class="support-contact">${escapeHtml(partnerName)}</strong>
-              <p class="support-desc">Direct on-site inspection, brush replacement, and emergency dispatch.</p>
+              <p class="support-desc">Contact your service partner for on-site help.</p>
             </div>
           </div>
         </div>
@@ -790,7 +790,7 @@ export function renderProfile(user, robots = [], profile = null, options = {}) {
             <circle cx="12" cy="12" r="10"></circle>
             <polyline points="12 6 12 12 16 14"></polyline>
           </svg>
-          <span>Support Hours: ${escapeHtml(CUSTOMER_SUPPORT_INFO.portalHours)} · Critical field safety halts should use the hardware emergency stop in the Robot Cockpit.</span>
+          <span>Support hours: ${escapeHtml(CUSTOMER_SUPPORT_INFO.portalHours)} · For an immediate safety concern, use the physical emergency stop at your installation site.</span>
         </div>
       </section>
     </div>

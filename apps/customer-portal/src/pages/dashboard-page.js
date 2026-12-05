@@ -2,10 +2,9 @@ import { escapeHtml } from '../utils/html.js';
 import {
   ageLabel,
   customerGreetingName,
-  displayValue,
   formatDate,
+  formatConnectionState,
   formatOperationState,
-  isFresh,
   timeGreeting,
 } from '../utils/format.js';
 import { normalizeRobotEvent } from '../services/activity-service.js';
@@ -31,9 +30,22 @@ export function renderDashboard({
 
   const primaryRobot = robots[0];
   const primaryTelemetry = telemetryByRobot[primaryRobot.id];
-  const fresh = primaryTelemetry?.connectivity?.isLive ?? isFresh(primaryTelemetry?.timestamp);
-  const effectiveStatus = primaryTelemetry?.operation?.state || (fresh ? (primaryTelemetry?.status || primaryRobot.status) : primaryTelemetry?.timestamp ? 'stale' : 'offline');
+  const primaryConnection = formatConnectionState(primaryTelemetry);
+  const fresh = primaryConnection.isOnline;
+  const effectiveStatus = fresh
+    ? primaryTelemetry?.operation?.state || primaryTelemetry?.status || primaryRobot.status
+    : 'offline';
   const opState = formatOperationState(effectiveStatus);
+  const emergencyStop = primaryTelemetry?.safety?.emergencyStopActive;
+  const obstacle = primaryTelemetry?.safety?.obstacleDetected ?? primaryTelemetry?.obstacleDetected;
+  const safetyChecksConfirmed = robots.every((robot) => {
+    const telemetry = telemetryByRobot[robot.id];
+    return (
+      formatConnectionState(telemetry).isOnline &&
+      telemetry?.safety?.emergencyStopActive === false &&
+      (telemetry?.safety?.obstacleDetected ?? telemetry?.obstacleDetected) === false
+    );
+  });
   const siteName =
     primaryRobot.siteName || primaryRobot.installationSite || 'Registered Solar Facility';
   const customerName = customerGreetingName(user, profile);
@@ -51,10 +63,10 @@ export function renderDashboard({
       <header class="dashboard-header-section" aria-label="Dashboard Overview Header">
         <div class="dashboard-header-main">
           <div class="dashboard-greeting-wrap">
-            <span class="eyebrow">Solar Operations Console</span>
+            <span class="eyebrow">Customer overview</span>
             <h1 class="dashboard-title">${escapeHtml(greeting)}, ${escapeHtml(customerName)}</h1>
             <p class="dashboard-subtitle">
-              Monitoring ${robots.length} ${robots.length === 1 ? 'cleaning unit' : 'cleaning units'} at <strong>${escapeHtml(siteName)}</strong>
+              ${robots.length === 1 ? 'Your cleaning robot' : `Your ${robots.length} cleaning robots`} at <strong>${escapeHtml(siteName)}</strong>
             </p>
           </div>
 
@@ -67,9 +79,9 @@ export function renderDashboard({
               <span>${escapeHtml(siteName)}</span>
             </div>
 
-            <div class="connection-health-chip ${fresh ? 'is-live' : 'is-delayed'}" title="${fresh ? 'Real-time telemetry stream connected' : 'Telemetry update delayed'}">
+            <div class="connection-health-chip ${fresh ? 'is-live' : 'is-delayed'}" title="${escapeHtml(primaryConnection.description)}">
               <span class="chip-pulse-dot" aria-hidden="true"></span>
-              <span>${fresh ? 'All Telemetry Live' : 'Signal Delayed'}</span>
+              <span>${escapeHtml(primaryConnection.label)}</span>
             </div>
 
             <button class="header-refresh-btn" type="button" id="dashboard-refresh-action" title="Refresh operational data" aria-label="Refresh dashboard telemetry">
@@ -101,8 +113,8 @@ export function renderDashboard({
                 </svg>
               </div>
               <div>
-                <h2>Operational Attention Required (${issues.length})</h2>
-                <p class="attention-subtitle">Verified status warnings reported by equipment controller or telemetry stream.</p>
+                <h2>Robot needs attention (${issues.length})</h2>
+                  <p class="attention-subtitle">Review the latest updates for your equipment.</p>
               </div>
             </div>
             <div class="attention-issues-list">
@@ -118,7 +130,7 @@ export function renderDashboard({
                     issue.robotId
                       ? `
                     <a href="#/robots/${encodeURIComponent(issue.robotId)}" class="button button-sm button-ghost">
-                      Inspect Unit
+                      View robot
                     </a>
                   `
                       : ''
@@ -140,7 +152,7 @@ export function renderDashboard({
         <div class="hero-equipment-topbar">
           <div class="equipment-identity-cluster">
             <span class="equipment-kicker">
-              ${robots.length === 1 ? 'Primary Assigned Equipment' : `Lead Equipment · 1 of ${robots.length} Units`}
+              ${robots.length === 1 ? 'Your robot' : `Robot 1 of ${robots.length}`}
             </span>
             <h2 id="primary-equipment-heading" class="equipment-title">
               ${escapeHtml(primaryRobot.name || 'Solar Cleaning Robot')}
@@ -152,7 +164,7 @@ export function renderDashboard({
           </div>
 
           <div class="equipment-status-cluster">
-            <span class="status ${opState.badgeClass}" title="Verified machine operational state">
+            <span class="status ${opState.badgeClass}" title="${escapeHtml(opState.description)}">
               <span class="status-dot" aria-hidden="true"></span>
               ${escapeHtml(opState.label)}
             </span>
@@ -161,8 +173,8 @@ export function renderDashboard({
                 fresh
                   ? `Reported ${escapeHtml(ageLabel(primaryTelemetry?.timestamp))}`
                   : primaryTelemetry
-                  ? `Delayed (${escapeHtml(ageLabel(primaryTelemetry.timestamp))})`
-                  : 'Awaiting initial signal'
+                  ? `Last update ${escapeHtml(ageLabel(primaryTelemetry.timestamp))}`
+                  : 'No update received yet'
               }
             </span>
           </div>
@@ -175,41 +187,41 @@ export function renderDashboard({
         <!-- Distinct Separation of Hardware Status Concepts -->
         <div class="equipment-verifications-grid">
           <div class="verification-item">
-            <span class="verification-label">Device Connectivity</span>
+            <span class="verification-label">Connection</span>
             <strong class="verification-val ${fresh ? 'status-text-good' : 'status-text-delayed'}">
-              ${fresh ? 'Connected (Live Stream)' : primaryTelemetry ? 'Delayed Telemetry' : 'Offline / No Signal'}
+            ${escapeHtml(primaryConnection.label)}
             </strong>
             <small class="verification-sub">
-              ${fresh ? 'Continuous RTDB feed' : 'Exceeds 5m threshold'}
+            ${escapeHtml(primaryConnection.description)}
             </small>
           </div>
 
           <div class="verification-item">
             <span class="verification-label">Cleaning State</span>
             <strong class="verification-val">${escapeHtml(opState.label)}</strong>
-            <small class="verification-sub">Automated array traverse</small>
+            <small class="verification-sub">Current cleaning progress</small>
           </div>
 
           <div class="verification-item">
-            <span class="verification-label">Hardware Safety Interlock</span>
-            <strong class="verification-val ${primaryTelemetry?.safety?.emergencyStopActive ? 'status-text-danger' : 'status-text-good'}">
-              ${primaryTelemetry?.safety?.emergencyStopActive ? 'E-STOP OPEN' : 'Nominal / Circuit Closed'}
+            <span class="verification-label">Emergency stop</span>
+            <strong class="verification-val ${emergencyStop === true ? 'status-text-danger' : emergencyStop === false && fresh ? 'status-text-good' : 'status-text-delayed'}">
+            ${emergencyStop === true ? 'Active' : emergencyStop === false && fresh ? 'Not active' : emergencyStop === false ? 'Last reported inactive' : 'Not confirmed'}
             </strong>
-            <small class="verification-sub">Physical safety loop</small>
+            <small class="verification-sub">Based on the latest robot update</small>
           </div>
 
           <div class="verification-item">
-            <span class="verification-label">Path Guidance</span>
-            <strong class="verification-val ${primaryTelemetry?.obstacleDetected ? 'status-text-warning' : 'status-text-good'}">
-              ${primaryTelemetry?.obstacleDetected ? 'Obstruction Flagged' : 'Travel Path Clear'}
+            <span class="verification-label">Obstacle check</span>
+            <strong class="verification-val ${obstacle === true ? 'status-text-warning' : obstacle === false && fresh ? 'status-text-good' : 'status-text-delayed'}">
+            ${obstacle === true ? 'Obstacle reported' : obstacle === false && fresh ? 'None reported' : obstacle === false ? 'Last reported clear' : 'Not confirmed'}
             </strong>
-            <small class="verification-sub">Ultrasonic obstacle scan</small>
+            <small class="verification-sub">Based on the latest robot update</small>
           </div>
         </div>
 
         <div class="hero-equipment-action-bar">
           <a href="#/robots/${encodeURIComponent(primaryRobot.id)}" class="button button-primary">
-            Open Machine Cockpit
+            View robot
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
@@ -218,7 +230,7 @@ export function renderDashboard({
             robots.length > 1
               ? `
             <a href="#/robots" class="button button-secondary">
-              View All Assigned Robots (${robots.length})
+              View all robots (${robots.length})
             </a>
           `
               : ''
@@ -231,15 +243,15 @@ export function renderDashboard({
            ============================================================ -->
       <section class="operational-metrics-section" aria-label="Verified Hardware Telemetry">
         <div class="section-title-wrap">
-          <span class="eyebrow">Verified Diagnostics</span>
-          <h2>Operating Parameters</h2>
+          <span class="eyebrow">At a glance</span>
+          <h2>Robot details</h2>
         </div>
 
         <div class="operational-tiles-grid">
           <!-- Tile 1: Travel Position -->
           <div class="card metric-tile">
             <div class="metric-tile-header">
-              <span class="metric-tile-label">Measured Position</span>
+              <span class="metric-tile-label">Cleaning progress</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tile-icon" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
@@ -247,16 +259,14 @@ export function renderDashboard({
             </div>
             <strong class="metric-tile-value">
               ${
-                primaryTelemetry?.positionMm != null && fresh
-                  ? displayValue(primaryTelemetry.positionMm, ' mm')
-                  : 'Awaiting sensor lock'
+                primaryTelemetry?.motion?.percent != null && fresh
+                  ? `${primaryTelemetry.motion.percent}%`
+                  : 'Not available'
               }
             </strong>
             <span class="metric-tile-context">
               ${
-                primaryTelemetry?.travelLengthMm != null
-                  ? `Track span: ${displayValue(primaryTelemetry.travelLengthMm, ' mm')}`
-                  : 'Linear travel track on solar row'
+                fresh ? 'Progress across the solar row' : 'Progress will appear after the next update'
               }
             </span>
           </div>
@@ -264,7 +274,7 @@ export function renderDashboard({
           <!-- Tile 2: Battery Power -->
           <div class="card metric-tile">
             <div class="metric-tile-header">
-              <span class="metric-tile-label">Battery Reserve</span>
+              <span class="metric-tile-label">Battery level</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tile-icon" aria-hidden="true">
                 <rect x="1" y="6" width="18" height="12" rx="2"></rect>
                 <line x1="23" y1="11" x2="23" y2="13"></line>
@@ -274,14 +284,14 @@ export function renderDashboard({
               ${
                 primaryTelemetry?.batteryPercent != null
                   ? `${primaryTelemetry.batteryPercent}%`
-                  : 'Telemetry pending'
+                  : 'Not reported'
               }
             </strong>
             <span class="metric-tile-context">
               ${
                 primaryTelemetry?.batteryPercent != null
-                  ? 'Onboard auxiliary pack'
-                  : 'Sensor stream not yet reported'
+                  ? 'Available battery charge'
+                  : 'The robot has not reported this yet'
               }
             </span>
           </div>
@@ -289,7 +299,7 @@ export function renderDashboard({
           <!-- Tile 3: Data Freshness -->
           <div class="card metric-tile">
             <div class="metric-tile-header">
-              <span class="metric-tile-label">Data Freshness</span>
+              <span class="metric-tile-label">Last update</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tile-icon" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
@@ -299,21 +309,21 @@ export function renderDashboard({
               ${escapeHtml(ageLabel(primaryTelemetry?.timestamp))}
             </strong>
             <span class="metric-tile-context">
-              ${fresh ? 'Real-time WebSocket connection' : 'Delayed update; check site gateway'}
+              ${fresh ? 'Updates are arriving' : 'The latest update may be delayed'}
             </span>
           </div>
 
           <!-- Tile 4: Mechanical Mechanism -->
           <div class="card metric-tile">
             <div class="metric-tile-header">
-              <span class="metric-tile-label">Cleaning Architecture</span>
+              <span class="metric-tile-label">Cleaning system</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tile-icon" aria-hidden="true">
                 <circle cx="12" cy="12" r="3"></circle>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </div>
-            <strong class="metric-tile-value">Rotary Dry Brush</strong>
-            <span class="metric-tile-context">Dual guide-rail polyurethane wheels</span>
+            <strong class="metric-tile-value">Panel cleaning brush</strong>
+            <span class="metric-tile-context">Designed for solar panels</span>
           </div>
         </div>
       </section>
@@ -328,26 +338,26 @@ export function renderDashboard({
           <section class="card fleet-overview-section" aria-labelledby="fleet-heading">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">Assigned Facility Fleet</p>
-                <h2 id="fleet-heading">All Equipment (${robots.length} Units)</h2>
+                <p class="eyebrow">Your equipment</p>
+                <h2 id="fleet-heading">All robots (${robots.length})</h2>
               </div>
-              <a href="#/robots" class="text-link">Manage Fleet →</a>
+              <a href="#/robots" class="text-link">View all →</a>
             </div>
 
             <div class="fleet-cards-table">
               ${robots
                 .map((r) => {
                   const rTelem = telemetryByRobot[r.id];
-                  const rFresh = isFresh(rTelem?.timestamp);
-                  const rRaw = rTelem?.status || r.status || 'unknown';
-                  const rStatus = rFresh ? rRaw : rTelem ? 'stale' : 'offline';
+                  const rFresh = formatConnectionState(rTelem).isOnline;
+                  const rRaw = rTelem?.operation?.state || rTelem?.status || r.status || 'unknown';
+                  const rStatus = rFresh ? rRaw : 'offline';
                   const rOp = formatOperationState(rStatus);
 
                   return `
                     <div class="fleet-row-item">
                       <div class="fleet-row-identity">
                         <strong>${escapeHtml(r.name || 'Robotic Unit')}</strong>
-                        <span class="fleet-row-sub">${escapeHtml(r.model || 'SCR Alpha A1')} · ${escapeHtml(r.siteName || r.installationSite || siteName)}</span>
+                        <span class="fleet-row-sub">                        ${escapeHtml(r.model || 'Solar cleaning robot')} · ${escapeHtml(r.siteName || r.installationSite || siteName)}</span>
                       </div>
 
                       <div class="fleet-row-status">
@@ -360,7 +370,7 @@ export function renderDashboard({
 
                       <div class="fleet-row-action">
                         <a href="#/robots/${encodeURIComponent(r.id)}" class="button button-sm button-ghost">
-                          Details →
+                          View →
                         </a>
                       </div>
                     </div>
@@ -379,10 +389,10 @@ export function renderDashboard({
       <section class="card cleaning-activity-section" aria-labelledby="activity-heading">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Operating Log</p>
-            <h2 id="activity-heading">Recent Cleaning Activity</h2>
+            <p class="eyebrow">Recent updates</p>
+            <h2 id="activity-heading">Cleaning activity</h2>
           </div>
-          <a href="#/activity" class="text-link">Full Activity History →</a>
+          <a href="#/activity" class="text-link">View all activity →</a>
         </div>
 
         ${(() => {
@@ -400,8 +410,8 @@ export function renderDashboard({
                   </svg>
                 </div>
                 <div class="empty-callout-content">
-                  <h3>No Cleaning Cycles Recorded Yet</h3>
-                  <p>When your cleaning robot executes its first automated traverse or manual cycle, verified completion dates, run durations, and sensor logs will appear here.</p>
+                  <h3>No cleaning activity yet</h3>
+                  <p>Updates will appear here after your robot begins cleaning.</p>
                 </div>
               </div>
             `;
@@ -449,15 +459,11 @@ export function renderDashboard({
       ${
         issues.length === 0
           ? `
-          <div class="card nominal-health-bar" aria-label="System Health Status">
-            <div class="nominal-indicator" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </div>
+          <div class="card nominal-health-bar ${safetyChecksConfirmed ? '' : 'status-unconfirmed'}" aria-label="Robot status summary">
+            <div class="nominal-indicator" aria-hidden="true">${safetyChecksConfirmed ? '✓' : 'i'}</div>
             <div class="nominal-content">
-              <strong>All Systems Operating Normally</strong>
-              <span>Hardware safety loop closed · Telemetry feed verified · No service alerts required</span>
+              <strong>${safetyChecksConfirmed ? 'No issues reported' : 'Some status details are not available yet'}</strong>
+              <span>${safetyChecksConfirmed ? 'Your robots recently reported that safety checks are clear.' : 'Safety status is not assumed when a robot has not confirmed it.'}</span>
             </div>
           </div>
         `
@@ -474,7 +480,8 @@ function detectEquipmentIssues(robots, telemetryByRobot, events) {
 
   for (const robot of robots) {
     const telem = telemetryByRobot[robot.id];
-    const fresh = isFresh(telem?.timestamp);
+    const connection = formatConnectionState(telem);
+    const fresh = connection.isOnline;
 
     // 1. Connection Delay / Stale
     if (telem && !fresh) {
@@ -482,8 +489,8 @@ function detectEquipmentIssues(robots, telemetryByRobot, events) {
         severity: 'warning',
         robotId: robot.id,
         robotName: robot.name || 'Robotic Cleaner',
-        title: 'Telemetry Connection Delayed',
-        description: `Last device report received ${ageLabel(telem.timestamp)}. Verify solar array gateway power or local Wi-Fi.`,
+        title: connection.state === 'offline' ? 'Robot is offline' : 'Robot update delayed',
+        description: `Last update received ${ageLabel(telem.timestamp)}.`,
       });
     }
 
@@ -493,8 +500,8 @@ function detectEquipmentIssues(robots, telemetryByRobot, events) {
         severity: 'warning',
         robotId: robot.id,
         robotName: robot.name || 'Robotic Cleaner',
-        title: 'Awaiting Initial Signal',
-        description: 'No telemetry has been received from this controller since portal initialization.',
+        title: 'No robot update received',
+        description: 'The robot has not sent an update yet.',
       });
     }
 
@@ -504,8 +511,8 @@ function detectEquipmentIssues(robots, telemetryByRobot, events) {
         severity: 'critical',
         robotId: robot.id,
         robotName: robot.name || 'Robotic Cleaner',
-        title: 'Hardware Emergency Stop Tripped',
-        description: 'Physical or cloud safety interlock is open. Inspection required prior to machine dispatch.',
+        title: 'Emergency stop is active',
+        description: 'The robot reports that its emergency stop is active. Please contact your service partner.',
       });
     }
 
@@ -515,8 +522,8 @@ function detectEquipmentIssues(robots, telemetryByRobot, events) {
         severity: 'warning',
         robotId: robot.id,
         robotName: robot.name || 'Robotic Cleaner',
-        title: 'Array Obstacle Detected',
-        description: 'Ultrasonic sensor flagged an obstruction along the solar row travel path.',
+        title: 'Obstacle reported',
+        description: 'The robot has reported an obstacle. Please contact your service partner if it remains.',
       });
     }
 
@@ -563,7 +570,7 @@ function renderNoEquipmentState(user, profile) {
         <div class="dashboard-greeting-wrap">
           <span class="eyebrow">Customer Account</span>
           <h1>Welcome, ${escapeHtml(customerName)}</h1>
-          <p class="dashboard-subtitle">Authenticated as <strong>${escapeHtml(user?.email || 'Customer')}</strong></p>
+          <p class="dashboard-subtitle">Your account does not have any robots assigned yet.</p>
         </div>
       </header>
 
@@ -576,11 +583,8 @@ function renderNoEquipmentState(user, profile) {
             <path d="M9 15h6"></path>
           </svg>
         </div>
-        <h2>No Solar Cleaning Robots Assigned</h2>
-        <p>Your authenticated customer account is not currently linked to any active solar cleaning robots. Once equipment is deployed and provisioned on your solar array by the Sasya commissioning team, live telemetry and controls will activate here.</p>
-        <div class="empty-state-meta">
-          <span>Account UID: <code>${escapeHtml(user?.uid || 'Unknown')}</code></span>
-        </div>
+        <h2>No robots assigned yet</h2>
+        <p>Your robots will appear here once they have been assigned to your account. If you think a robot is missing, contact your service partner.</p>
       </section>
     </div>
   `;
@@ -589,7 +593,7 @@ function renderNoEquipmentState(user, profile) {
 // ── Loading Skeleton State ──────────────────────────────────────────
 export function renderDashboardLoading() {
   return `
-    <div class="dashboard-page-container" aria-busy="true" aria-label="Loading dashboard telemetry">
+    <div class="dashboard-page-container" aria-busy="true" aria-label="Loading robot information">
       <header class="dashboard-header-section">
         <div class="skeleton-line" style="width: 140px; height: 14px; margin-bottom: 8px;"></div>
         <div class="skeleton-line" style="width: 280px; height: 32px; margin-bottom: 8px;"></div>
@@ -599,7 +603,7 @@ export function renderDashboardLoading() {
       <div class="card skeleton-card" style="height: 240px; margin-bottom: var(--gap-card);">
         <div class="loading-state" style="padding: var(--space-8);">
           <div class="loading-spinner" aria-hidden="true"></div>
-          <p>Connecting to Realtime Database & verified telemetry…</p>
+          <p>Loading your robot information…</p>
         </div>
       </div>
 

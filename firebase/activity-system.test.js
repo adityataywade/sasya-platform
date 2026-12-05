@@ -420,10 +420,10 @@ const MOCK_USER = { uid: 'cust-123', email: 'customer@sasya.io' };
 // ── Test 19: Permission-denied handling ──────────────────────────────
 {
   const permissionDeniedHtml = renderActivity([], false, 'PERMISSION_DENIED: Access restricted to authorized customer equipment.');
-  assert.ok(permissionDeniedHtml.includes('Could Not Load History Records'));
-  assert.ok(permissionDeniedHtml.includes('PERMISSION_DENIED'));
-  assert.ok(permissionDeniedHtml.includes('Retry Connection'));
-  console.log('✓ Test 19: Permission-denied error handled gracefully in UI');
+  assert.ok(permissionDeniedHtml.includes('Activity could not be loaded'));
+  assert.ok(!permissionDeniedHtml.includes('PERMISSION_DENIED'));
+  assert.ok(permissionDeniedHtml.includes('Try again'));
+  console.log('✓ Test 19: Permission-denied error is shown in customer-friendly language');
 }
 
 // ── Test 20: Empty activity history ──────────────────────────────────
@@ -435,7 +435,7 @@ const MOCK_USER = { uid: 'cust-123', email: 'customer@sasya.io' };
   assert.equal(emptyOverview.activeAlerts, 0);
 
   const emptyHtml = renderActivity({ events: [], robots: [MOCK_ROBOT_1], loading: false, error: null });
-  assert.ok(emptyHtml.includes('No Activity Logged Yet'), 'Reassuring empty state rendered');
+  assert.ok(emptyHtml.includes('No activity yet'), 'Customer-friendly empty state rendered');
   assert.ok(!emptyHtml.includes('100% Uptime'), 'Never fabricates fake uptime score');
   assert.ok(!emptyHtml.includes('Success Rate'), 'Never fabricates fake success metrics');
   console.log('✓ Test 20: Empty activity history rendered reassuringly with zero fabricated records');

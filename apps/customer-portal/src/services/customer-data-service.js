@@ -32,9 +32,14 @@ export async function getCustomerProfile() {
 }
 
 export async function getAssignedRobots() {
+  const [database, user] = await Promise.all([getDatabase(), getCurrentFirebaseUser()]);
   let assigned = [];
-  try {
-    const { database, user } = await databaseOrThrow();
+
+  if (!database || !user) {
+    if (!simulationService.isSimulationEnabled()) {
+      throw new Error('Sign in to access your assigned equipment.');
+    }
+  } else {
     const { get, ref } = await import('firebase/database');
     const accessSnapshot = await get(ref(database, `customerRobotAccess/${user.uid}`));
     const access = accessSnapshot.val() || {};
@@ -44,9 +49,6 @@ export async function getAssignedRobots() {
       return snapshot.exists() ? { id: robotId, ...snapshot.val() } : null;
     }));
     assigned = records.filter(Boolean);
-  } catch {
-    // In demo / unauthenticated test mode, fallback to empty assigned list
-    assigned = [];
   }
 
   // If Simulation Lab is enabled, include the virtual SCR Alpha A1 robot for founder testing

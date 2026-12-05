@@ -16,7 +16,7 @@ export function renderDesktopSidebar({ activeTab, user, profile }) {
     {
       id: 'robots',
       route: 'robots',
-      label: 'My Robots',
+      label: 'My Equipment',
       icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><circle cx="15" cy="9" r="2"></circle><path d="M9 15h6"></path><path d="M12 2v2"></path></svg>`,
     },
     {
@@ -56,14 +56,13 @@ export function renderDesktopSidebar({ activeTab, user, profile }) {
           </div>
           <div>
             <div class="sidebar-brand-title">Sasya <span>Innovations</span></div>
-            <div class="sidebar-brand-sub">Solar Robotics Console</div>
+            <div class="sidebar-brand-sub">Customer Portal</div>
           </div>
         </a>
       </div>
 
       <div class="sidebar-status-banner">
-        <span class="status-indicator-dot" aria-hidden="true"></span>
-        <span class="status-indicator-text">System Live</span>
+        <span class="status-indicator-text">Customer portal</span>
       </div>
 
       <nav class="sidebar-menu">

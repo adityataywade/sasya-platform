@@ -72,50 +72,50 @@ export function formatOperationState(rawStatus) {
     case 'cleaning':
     case 'running':
       return {
-        label: 'Active Cleaning Cycle',
-        description: 'Robot is actively traversing and cleaning the solar array.',
+        label: 'Cleaning',
+        description: 'The robot is cleaning your solar panels.',
         badgeClass: 'status-running',
         isOperating: true,
       };
     case 'paused':
       return {
-        label: 'Cleaning Cycle Paused',
-        description: 'Operation paused. Robot is stationary on the array.',
+        label: 'Paused',
+        description: 'Cleaning is paused.',
         badgeClass: 'status-paused',
         isOperating: false,
       };
     case 'idle':
       return {
-        label: 'Standby / Ready',
-        description: 'Docked at home position. Ready for next scheduled run.',
+        label: 'Ready',
+        description: 'Waiting for the next scheduled cleaning.',
         badgeClass: 'status-idle',
         isOperating: false,
       };
     case 'completed':
       return {
-        label: 'Cleaning Completed',
-        description: 'Last scheduled cycle completed successfully.',
+        label: 'Cleaning complete',
+        description: 'The last cleaning run is complete.',
         badgeClass: 'status-online',
         isOperating: false,
       };
     case 'maintenance':
       return {
-        label: 'Maintenance Mode',
-        description: 'Equipment is flagged for inspection or manual servicing.',
+        label: 'Service needed',
+        description: 'Your service partner may need to check the robot.',
         badgeClass: 'status-warning',
         isOperating: false,
       };
     case 'offline':
       return {
-        label: 'Offline / Disconnected',
-        description: 'Robot controller is not transmitting telemetry.',
+        label: 'Offline',
+        description: 'The robot is not currently sending updates.',
         badgeClass: 'status-offline',
         isOperating: false,
       };
     default:
       return {
-        label: 'Status Pending',
-        description: 'Waiting for device report from controller.',
+        label: 'Status unavailable',
+        description: 'The robot has not reported its current status.',
         badgeClass: 'status-idle',
         isOperating: false,
       };
@@ -126,8 +126,20 @@ export function formatConnectionState(telemetry, now = Date.now()) {
   if (!telemetry || !telemetry.timestamp) {
     return {
       state: 'offline',
+      label: 'No connection',
+      description: 'No update has been received from this robot.',
+      badgeClass: 'status-offline',
+      isOnline: false,
+      isStale: false,
+    };
+  }
+
+  const reportedStatus = String(telemetry.connectivity?.status || telemetry.status || '').toLowerCase();
+  if (reportedStatus === 'offline') {
+    return {
+      state: 'offline',
       label: 'Offline',
-      description: 'No telemetry stream established from robot controller.',
+      description: 'The robot reports that it is offline.',
       badgeClass: 'status-offline',
       isOnline: false,
       isStale: false,
@@ -138,8 +150,8 @@ export function formatConnectionState(telemetry, now = Date.now()) {
   if (fresh) {
     return {
       state: 'online',
-      label: 'Live Online',
-      description: 'Real-time telemetry stream verified within the last 5 minutes.',
+      label: 'Online',
+      description: 'The robot sent an update recently.',
       badgeClass: 'status-online',
       isOnline: true,
       isStale: false,
@@ -148,8 +160,8 @@ export function formatConnectionState(telemetry, now = Date.now()) {
 
   return {
     state: 'stale',
-    label: 'Signal Stale',
-    description: 'Telemetry stream is stale. Last transmission received over 5 minutes ago.',
+    label: 'Update delayed',
+    description: 'The robot has not sent a recent update.',
     badgeClass: 'status-stale',
     isOnline: false,
     isStale: true,

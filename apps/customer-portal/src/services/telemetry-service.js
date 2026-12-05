@@ -175,16 +175,16 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
     isLive = false;
   }
 
-  let connLabel = 'Live Online';
+  let connLabel = 'Online';
   let connBadge = 'status-online';
   if (connectivityStatus === 'offline') {
-    connLabel = 'Offline / Disconnected';
+    connLabel = 'Offline';
     connBadge = 'status-offline';
   } else if (connectivityStatus === 'stale') {
-    connLabel = 'Signal Stale';
+    connLabel = 'Update delayed';
     connBadge = 'status-stale';
   } else if (connectivityStatus === 'never_reported') {
-    connLabel = 'No Report Received';
+    connLabel = 'No update received';
     connBadge = 'status-offline';
   }
 
@@ -333,7 +333,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
       rawSource,
       validationErrors,
       warnings,
-      maintenanceStatus: raw.maintenanceStatus || robot?.maintenanceStatus || 'healthy',
+      maintenanceStatus: raw.maintenanceStatus || robot?.maintenanceStatus || 'unknown',
     },
     // Top-level backwards compatibility attributes
     status: machineState,

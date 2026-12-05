@@ -153,7 +153,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'BACKEND_NOT_CONFIGURED',
-      reason: 'Robot controls are disabled until the trusted command service endpoint is configured.',
+      reason: 'Online controls are not available for this robot yet. Please contact your service partner.',
     };
   }
 
@@ -161,7 +161,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'TELEMETRY_OFFLINE',
-      reason: 'Equipment is currently offline. Machine controls require an active telemetry connection.',
+      reason: 'The robot is offline. Controls will be available when it reconnects.',
     };
   }
 
@@ -170,7 +170,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'TELEMETRY_STALE',
-      reason: `Telemetry feed delayed (last signal > 5m ago). Commands are suspended for safety.`,
+      reason: 'The robot has not sent a recent update. Controls are paused until its status is confirmed.',
     };
   }
 
@@ -178,7 +178,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'ESTOP_ACTIVE',
-      reason: 'Physical emergency-stop circuit is open on-site. Machine drive is locked.',
+      reason: 'The robot reports that its emergency stop is active. Contact your service partner for help.',
     };
   }
 
@@ -186,7 +186,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'MACHINE_FAULT',
-      reason: 'Equipment reported a hardware fault. Operation commands are suspended pending inspection.',
+      reason: 'The robot reported a problem. Controls are unavailable until it has been checked.',
     };
   }
 
@@ -194,7 +194,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'UNDER_MAINTENANCE',
-      reason: 'Equipment is flagged for scheduled service. Customer control is locked.',
+      reason: 'The robot is being serviced. Controls will be available when service is complete.',
     };
   }
 
@@ -202,7 +202,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'EQUIPMENT_OFFLINE',
-      reason: 'Equipment is currently offline. Machine controls require an active telemetry connection.',
+      reason: 'The robot is offline. Controls will be available when it reconnects.',
     };
   }
 
@@ -210,7 +210,7 @@ export function getControllerAvailability({
     return {
       available: false,
       code: 'STATE_UNKNOWN',
-      reason: 'Equipment state is unconfirmed. Controls are disabled for safety.',
+      reason: 'The robot status is not confirmed. Controls are paused until it sends an update.',
     };
   }
 
@@ -298,29 +298,29 @@ export function getPermittedActions({
 export function formatMachineStateDisplay(state) {
   switch (state) {
     case ROBOT_MACHINE_STATES.RUNNING:
-      return { label: 'Cleaning in Progress', badgeClass: 'badge-status-cleaning', tone: 'success' };
+      return { label: 'Cleaning', badgeClass: 'badge-status-cleaning', tone: 'success' };
     case ROBOT_MACHINE_STATES.STARTING:
       return { label: 'Starting Run…', badgeClass: 'badge-status-delayed', tone: 'info' };
     case ROBOT_MACHINE_STATES.PAUSING:
       return { label: 'Pausing…', badgeClass: 'badge-status-delayed', tone: 'warning' };
     case ROBOT_MACHINE_STATES.PAUSED:
-      return { label: 'Cycle Paused', badgeClass: 'badge-status-idle', tone: 'warning' };
+      return { label: 'Paused', badgeClass: 'badge-status-idle', tone: 'warning' };
     case ROBOT_MACHINE_STATES.RESUMING:
       return { label: 'Resuming Run…', badgeClass: 'badge-status-delayed', tone: 'info' };
     case ROBOT_MACHINE_STATES.STOPPING:
       return { label: 'Stopping Run…', badgeClass: 'badge-status-danger', tone: 'warning' };
     case ROBOT_MACHINE_STATES.IDLE:
-      return { label: 'Standby / Ready', badgeClass: 'badge-status-idle', tone: 'neutral' };
+      return { label: 'Ready', badgeClass: 'badge-status-idle', tone: 'neutral' };
     case ROBOT_MACHINE_STATES.COMPLETED:
-      return { label: 'Cycle Completed', badgeClass: 'badge-status-cleaning', tone: 'success' };
+      return { label: 'Cleaning complete', badgeClass: 'badge-status-cleaning', tone: 'success' };
     case ROBOT_MACHINE_STATES.STALE:
-      return { label: 'Signal Delayed', badgeClass: 'badge-status-delayed', tone: 'warning' };
+      return { label: 'Update delayed', badgeClass: 'badge-status-delayed', tone: 'warning' };
     case ROBOT_MACHINE_STATES.FAULT:
-      return { label: 'Hardware Fault / E-Stop', badgeClass: 'badge-status-danger', tone: 'danger' };
+      return { label: 'Needs attention', badgeClass: 'badge-status-danger', tone: 'danger' };
     case ROBOT_MACHINE_STATES.MAINTENANCE:
-      return { label: 'Under Maintenance', badgeClass: 'badge-status-danger', tone: 'neutral' };
+      return { label: 'Service needed', badgeClass: 'badge-status-danger', tone: 'neutral' };
     case ROBOT_MACHINE_STATES.OFFLINE:
     default:
-      return { label: 'Offline / Disconnected', badgeClass: 'badge-status-offline', tone: 'neutral' };
+      return { label: 'Offline', badgeClass: 'badge-status-offline', tone: 'neutral' };
   }
 }

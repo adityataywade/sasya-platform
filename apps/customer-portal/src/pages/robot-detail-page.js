@@ -37,8 +37,8 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
         </div>
         <h2 id="unauthorized-title">Restricted Equipment Access</h2>
         <p>
-          Customer access is cryptographically verified against your server-managed access permissions.
-          You cannot access or view telemetry for solar cleaning equipment assigned to other accounts.
+          This robot is not assigned to your account, or it may no longer be available.
+          If you think this is a mistake, contact your service partner.
         </p>
         <div style="margin-top: var(--space-4);">
           <a href="#/robots" class="button button-primary">
@@ -51,15 +51,20 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
   }
 
   const conn = formatConnectionState(telemetry);
-  const op = formatOperationState(telemetry?.operation?.state || telemetry?.status || robot.status);
+  const op = formatOperationState(
+    conn.isOnline ? telemetry?.operation?.state || telemetry?.status || robot.status : 'offline'
+  );
   const siteName = robot.installationSite || robot.siteName || 'Registered Solar Site';
   const lastReportAge = ageLabel(telemetry?.timestamp);
   const lastReportFormatted = formatDate(telemetry?.timestamp);
 
-  const hasEStop = Boolean(telemetry?.safety?.emergencyStopActive);
-  const hasObstacle = Boolean(telemetry?.safety?.obstacleDetected ?? telemetry?.obstacleDetected);
+  const emergencyStop = telemetry?.safety?.emergencyStopActive;
+  const obstacle = telemetry?.safety?.obstacleDetected ?? telemetry?.obstacleDetected;
+  const hasEStop = emergencyStop === true;
+  const hasObstacle = obstacle === true;
+  const maintenanceStatus = robot.maintenanceStatus || telemetry?.diagnostics?.maintenanceStatus;
   const isMaintenanceWarning =
-    robot.maintenanceStatus === 'warning' || robot.maintenanceStatus === 'critical';
+    maintenanceStatus === 'warning' || maintenanceStatus === 'critical';
 
   return `
     ${
@@ -87,8 +92,8 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
           type="button"
           class="button button-secondary button-sm"
           id="robot-detail-refresh-action"
-          title="Refresh live telemetry for this machine"
-          aria-label="Refresh live telemetry"
+          title="Refresh the robot's latest information"
+          aria-label="Refresh robot information"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
@@ -101,7 +106,7 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
         <div class="detail-title-block">
           <div class="detail-meta-pills">
             <span class="fleet-model-pill">${escapeHtml(robot.model || 'SCR Alpha A1')}</span>
-            <span class="fleet-serial-tag" title="Verified Hardware Serial">S/N: ${escapeHtml(robot.id)}</span>
+            <span class="fleet-serial-tag">Robot ID: ${escapeHtml(robot.id)}</span>
             ${robot.isSimulated ? '<span class="badge-sim-tag">SIMULATION</span>' : ''}
           </div>
           <h1 class="detail-robot-name">${escapeHtml(robot.name || 'Solar Cleaning Robot')}</h1>
@@ -125,7 +130,7 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
               ${escapeHtml(op.label)}
             </span>
           </div>
-          <span class="detail-header-age" title="Last telemetry packet age">Last report: ${escapeHtml(lastReportAge)}</span>
+          <span class="detail-header-age">Last update: ${escapeHtml(lastReportAge)}</span>
         </div>
       </div>
     </div>
@@ -133,22 +138,22 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
     <!-- B. Central Robot Operations Visualisation -->
     ${renderRobotMotion(telemetry, robot)}
 
-    <!-- B1. Industrial Customer Equipment Controller Cockpit -->
+    <!-- B1. Robot controls -->
     ${renderControlPanel({ robot, telemetry, user })}
 
-    <!-- B2. Hardware Deployment Specifications -->
-    <section class="card equipment-meta-card" aria-label="Hardware Specifications">
+    <!-- B2. Robot details -->
+    <section class="card equipment-meta-card" aria-label="Robot details">
       <div class="equipment-meta-grid">
         <div class="equipment-meta-item">
-          <span class="meta-label">Machine Model</span>
+          <span class="meta-label">Model</span>
           <strong class="meta-value">${escapeHtml(robot.model || 'SCR Alpha A1')}</strong>
         </div>
         <div class="equipment-meta-item">
-          <span class="meta-label">Hardware Serial (S/N)</span>
+          <span class="meta-label">Robot ID</span>
           <strong class="meta-value font-mono">${escapeHtml(robot.id)}</strong>
         </div>
         <div class="equipment-meta-item">
-          <span class="meta-label">Deployment Site</span>
+          <span class="meta-label">Location</span>
           <strong class="meta-value">${escapeHtml(siteName)}</strong>
         </div>
         <div class="equipment-meta-item">
@@ -178,21 +183,21 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
       </div>
     </section>
 
-    <!-- C. Operational Information Section -->
+    <!-- C. Current status and safety -->
     <section class="card operational-info-card" aria-labelledby="operational-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">System State</p>
-          <h2 id="operational-title">Operational Diagnostics</h2>
+          <p class="eyebrow">Robot status</p>
+          <h2 id="operational-title">Status and safety</h2>
         </div>
-        <span class="subtle">Verified via Firebase Realtime Database</span>
+        <span class="subtle">Based on the robot's latest update</span>
       </div>
 
       <div class="operational-quad-grid">
         <!-- 1. Connection Diagnostic -->
         <div class="op-diagnostic-tile">
           <div class="op-tile-header">
-            <span class="op-tile-label">Connection Status</span>
+            <span class="op-tile-label">Connection</span>
             <span class="status ${conn.badgeClass}">
               <span class="status-dot" aria-hidden="true"></span>
               ${escapeHtml(conn.label)}
@@ -200,14 +205,14 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
           </div>
           <p class="op-tile-value">${escapeHtml(conn.description)}</p>
           <div class="op-tile-footer">
-            <span class="subtle">Timestamp: ${escapeHtml(lastReportFormatted)}</span>
+            <span class="subtle">Last update: ${escapeHtml(lastReportFormatted)}</span>
           </div>
         </div>
 
         <!-- 2. Operating State Diagnostic -->
         <div class="op-diagnostic-tile">
           <div class="op-tile-header">
-            <span class="op-tile-label">Operational State</span>
+            <span class="op-tile-label">Cleaning status</span>
             <span class="status ${op.badgeClass}">
               <span class="status-dot" aria-hidden="true"></span>
               ${escapeHtml(op.label)}
@@ -215,62 +220,70 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
           </div>
           <p class="op-tile-value">${escapeHtml(op.description)}</p>
           <div class="op-tile-footer">
-            <span class="subtle">Cycle mode: Dry-Sweep Automated</span>
+            <span class="subtle">Current robot status</span>
           </div>
         </div>
 
         <!-- 3. Safety Interlock Diagnostic -->
         <div class="op-diagnostic-tile">
           <div class="op-tile-header">
-            <span class="op-tile-label">Safety Hardware Loop</span>
-            <span class="status ${hasEStop ? 'status-offline' : 'status-online'}">
+            <span class="op-tile-label">Emergency stop</span>
+            <span class="status ${hasEStop ? 'status-offline' : emergencyStop === false && conn.isOnline ? 'status-online' : 'status-stale'}">
               <span class="status-dot" aria-hidden="true"></span>
-              ${hasEStop ? 'E-Stop Open' : 'Loop Closed'}
+              ${hasEStop ? 'Active' : emergencyStop === false && conn.isOnline ? 'Not active' : emergencyStop === false ? 'Last reported inactive' : 'Not confirmed'}
             </span>
           </div>
           <p class="op-tile-value">
             ${
               hasEStop
-                ? 'Emergency Stop interlock is open on-site. Machine drive is safely locked.'
-                : 'Physical emergency-stop circuit is closed and healthy.'
+                ? `The robot ${conn.isOnline ? 'reports that' : 'last reported that'} its emergency stop is active. Contact your service partner.`
+                : emergencyStop === false && conn.isOnline
+                ? 'The robot reports that its emergency stop is not active.'
+                : emergencyStop === false
+                ? 'The last update reported that the emergency stop was not active. The current status is not confirmed.'
+                : 'The robot has not reported its emergency-stop status.'
             }
           </p>
           <div class="op-tile-footer">
-            <span class="subtle">Safety circuit monitored continuously</span>
+            <span class="subtle">Status is shown only when reported</span>
           </div>
         </div>
 
         <!-- 4. Obstacle Proximity Diagnostic -->
         <div class="op-diagnostic-tile">
           <div class="op-tile-header">
-            <span class="op-tile-label">Obstacle Sensing</span>
-            <span class="status ${hasObstacle ? 'status-warning' : 'status-online'}">
+            <span class="op-tile-label">Obstacle check</span>
+            <span class="status ${hasObstacle ? 'status-warning' : obstacle === false && conn.isOnline ? 'status-online' : 'status-stale'}">
               <span class="status-dot" aria-hidden="true"></span>
-              ${hasObstacle ? 'Obstacle Flagged' : 'Path Clear'}
+              ${hasObstacle ? 'Obstacle reported' : obstacle === false && conn.isOnline ? 'None reported' : obstacle === false ? 'Last reported clear' : 'Not confirmed'}
             </span>
           </div>
           <p class="op-tile-value">
             ${
               hasObstacle
-                ? 'Ultrasonic proximity sensor detected an obstruction on the cleaning span.'
-                : 'Ultrasonic proximity sensor reports clear array span.'
+                ? `The robot ${conn.isOnline ? 'reports an obstacle' : 'last reported an obstacle'}. Contact your service partner if it remains.`
+                : obstacle === false && conn.isOnline
+                ? 'The robot has not reported an obstacle.'
+                : obstacle === false
+                ? 'The last update reported no obstacle. The current status is not confirmed.'
+                : 'The robot has not reported its obstacle status.'
             }
           </p>
           <div class="op-tile-footer">
-            <span class="subtle">Obstacle sensor: Ultrasonic transducer</span>
+            <span class="subtle">Status is shown only when reported</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- D. Technical Information (Verified Telemetry Subsystems) -->
+    <!-- D. Sensor readings -->
     <section class="card technical-info-card" aria-labelledby="technical-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Sensor Subsystems</p>
-          <h2 id="technical-title">Technical Telemetry</h2>
+          <p class="eyebrow">Latest readings</p>
+          <h2 id="technical-title">Sensor readings</h2>
         </div>
-        <span class="subtle">Verified measurements with confirmed units</span>
+        <span class="subtle">Values reported by the robot</span>
       </div>
 
       <div class="technical-metrics-grid">
@@ -283,7 +296,7 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
             </svg>
           </div>
           <strong class="tech-card-value">${displayTelemetryMetric(telemetry?.sensors?.temperatureC ?? telemetry?.temperatureC, ' °C')}</strong>
-          <span class="tech-card-desc">Surface & ambient operating temperature</span>
+          <span class="tech-card-desc">Reported panel temperature</span>
         </div>
 
         <!-- 2. Relative Humidity -->
@@ -295,39 +308,39 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
             </svg>
           </div>
           <strong class="tech-card-value">${displayTelemetryMetric(telemetry?.sensors?.humidityPercent ?? telemetry?.humidityPercent, '%')}</strong>
-          <span class="tech-card-desc">DHT11 environmental humidity transducer</span>
+          <span class="tech-card-desc">Reported air humidity</span>
         </div>
 
         <!-- 3. Ultrasonic Distance / Array Clearance -->
         <div class="tech-metric-card">
           <div class="tech-card-header">
-            <span class="tech-card-label">Ultrasonic Clearance</span>
+            <span class="tech-card-label">Distance reading</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
           </div>
           <strong class="tech-card-value">${displayTelemetryMetric(telemetry?.sensors?.distanceCm ?? telemetry?.distanceCm, ' cm')}</strong>
-          <span class="tech-card-desc">HC-SR04 forward obstacle range finder</span>
+          <span class="tech-card-desc">Distance measured near the robot</span>
         </div>
 
         <!-- 4. Drive Motor Powertrain -->
         <div class="tech-metric-card">
           <div class="tech-card-header">
-            <span class="tech-card-label">Drive Motor State</span>
+            <span class="tech-card-label">Drive system</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
             </svg>
           </div>
-          <strong class="tech-card-value font-mono">${escapeHtml(telemetry?.motors?.state || (telemetry?.motors?.running === true ? 'RUNNING' : telemetry?.motors?.running === false ? 'STOPPED' : 'STANDBY'))}</strong>
-          <span class="tech-card-desc">${telemetry?.motors?.pwm != null ? `Drive PWM: ${telemetry.motors.pwm}/255` : 'Brushless motor controller drive status'}</span>
+          <strong class="tech-card-value">${telemetry?.motors?.running === true ? 'Running' : telemetry?.motors?.running === false ? 'Stopped' : 'Not reported'}</strong>
+          <span class="tech-card-desc">Current drive status</span>
         </div>
 
         <!-- 5. Array Travel Position -->
         <div class="tech-metric-card">
           <div class="tech-card-header">
-            <span class="tech-card-label">Array Position</span>
+            <span class="tech-card-label">Cleaning position</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <line x1="4" y1="21" x2="4" y2="14"></line>
               <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -337,21 +350,21 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
               <line x1="20" y1="12" x2="20" y2="3"></line>
             </svg>
           </div>
-          <strong class="tech-card-value">${telemetry?.motion?.isCalibrated && telemetry?.motion?.positionMm != null ? `${telemetry.motion.positionMm} mm` : 'Uncalibrated'}</strong>
-          <span class="tech-card-desc">${telemetry?.motion?.travelLengthMm ? `Calibrated span: 0–${telemetry.motion.travelLengthMm} mm (${telemetry.motion.percent || 0}%)` : 'Linear coordinate along array rail'}</span>
+          <strong class="tech-card-value">${telemetry?.motion?.isCalibrated && telemetry?.motion?.positionMm != null ? `${(telemetry.motion.positionMm / 1000).toFixed(1)} m` : 'Not reported'}</strong>
+          <span class="tech-card-desc">${telemetry?.motion?.travelLengthMm ? `Progress across a ${(telemetry.motion.travelLengthMm / 1000).toFixed(1)} m row` : 'Position along the solar panel row'}</span>
         </div>
 
         <!-- 6. Maintenance & Health Assessment -->
         <div class="tech-metric-card">
           <div class="tech-card-header">
-            <span class="tech-card-label">Health Assessment</span>
+            <span class="tech-card-label">Service status</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
           </div>
-          <strong class="tech-card-value capitalize">${escapeHtml(robot.maintenanceStatus || telemetry?.maintenanceStatus || 'Healthy')}</strong>
-          <span class="tech-card-desc">${isMaintenanceWarning ? 'Service inspection recommended' : 'All mechanical subsystems nominal'}</span>
+          <strong class="tech-card-value capitalize">${escapeHtml(maintenanceStatus && maintenanceStatus !== 'unknown' ? maintenanceStatus : 'Not reported')}</strong>
+          <span class="tech-card-desc">${isMaintenanceWarning ? 'Please contact your service partner' : maintenanceStatus === 'healthy' ? 'No service issue reported' : 'No service update has been received'}</span>
         </div>
 
         ${
@@ -367,7 +380,7 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
               </svg>
             </div>
             <strong class="tech-card-value">${displayTelemetryMetric(telemetry?.sensors?.batteryPercent ?? telemetry?.batteryPercent, '%')}</strong>
-            <span class="tech-card-desc">Onboard lithium power pack charge state</span>
+            <span class="tech-card-desc">Available battery charge</span>
           </div>
         `
             : ''
@@ -379,8 +392,8 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
     <section class="card recent-activity-card" aria-labelledby="activity-section-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Audit Trail</p>
-          <h2 id="activity-section-title">Recent Activity for ${escapeHtml(robot.name || robot.id)}</h2>
+          <p class="eyebrow">Recent updates</p>
+          <h2 id="activity-section-title">Activity for ${escapeHtml(robot.name || robot.id)}</h2>
         </div>
         <a href="#/activity" class="button button-secondary button-sm" aria-label="Open full activity history">
           View Full History

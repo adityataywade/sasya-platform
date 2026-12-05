@@ -17,6 +17,8 @@
 import { normalizeTelemetryPayload } from './telemetry-service.js';
 import { getDatabase } from '@sasya/firebase-client';
 
+const IS_PRODUCTION_BUILD = typeof import.meta !== 'undefined' && import.meta.env?.PROD === true;
+
 export const SIM_ROBOT_ID = 'SIM-SCR-001';
 export const SIM_ARRAY_LENGTH_MM = 15000;
 export const SIM_STEP_DISTANCE_MM = 500; // Traversal advance per tick
@@ -54,7 +56,7 @@ export const SIM_ROBOT_RECORD = {
 
 class SimulationService {
   constructor() {
-    this.enabled = true; // Enabled for development & founder demonstrations
+    this.enabled = !IS_PRODUCTION_BUILD;
     this.sessionId = this._generateSessionId();
     this.lifecycle = SIM_LIFECYCLE_STATES.IDLE;
     this.connectionState = 'connected'; // 'connected' | 'offline'
@@ -86,13 +88,15 @@ class SimulationService {
     this.idempotencyCache = new Map(); // requestId -> timestamp
 
     // Log session creation
-    this._logEvent({
-      source: 'Simulation Lab',
-      destination: 'Virtual Robot',
-      eventType: 'Simulation Session Initialized',
-      result: 'Session Active',
-      details: `Session ID: ${this.sessionId} · Simulated Robot: ${SIM_ROBOT_ID}`,
-    });
+    if (this.isSimulationEnabled()) {
+      this._logEvent({
+        source: 'Simulation Lab',
+        destination: 'Virtual Robot',
+        eventType: 'Simulation Session Initialized',
+        result: 'Session Active',
+        details: `Session ID: ${this.sessionId} · Simulated Robot: ${SIM_ROBOT_ID}`,
+      });
+    }
   }
 
   _generateSessionId() {
@@ -101,6 +105,9 @@ class SimulationService {
   }
 
   isSimulationEnabled() {
+    if (IS_PRODUCTION_BUILD) {
+      return false;
+    }
     if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ENABLE_SIMULATION === 'false') {
       return false;
     }
@@ -108,7 +115,7 @@ class SimulationService {
   }
 
   setSimulationEnabled(val) {
-    this.enabled = Boolean(val);
+    this.enabled = !IS_PRODUCTION_BUILD && Boolean(val);
     this._notifyStateChange();
   }
 

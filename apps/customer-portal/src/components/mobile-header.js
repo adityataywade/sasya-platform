@@ -15,10 +15,6 @@ export function renderMobileHeader({ user, profile }) {
       </div>
 
       <div class="mobile-header-right">
-        <div class="live-pulse-badge" title="Live telemetry stream active" aria-label="Connected to equipment">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span class="pulse-label">Live</span>
-        </div>
         <a href="#/profile" class="mobile-avatar-btn" aria-label="Open profile settings" title="${escapeHtml(displayName)}">
           <span>${escapeHtml(initial)}</span>
         </a>

@@ -68,7 +68,7 @@
       ".write": "auth != null && root.child('userRoles').child(auth.uid).val() === 'admin'",
       ".validate": "newData.hasChildren()",
       "$field": {
-        ".validate": "$field === 'device' || $field === 'distance_cm' || $field === 'temperature_c' || $field === 'humidity_percent' || $field === 'motor_pwm' || $field === 'motor_running' || $field === 'motor_state' || $field === 'wifi_connected' || $field === 'timestamp'"
+        ".validate": "$field === 'device' || $field === 'distance_cm' || $field === 'temperature_c' || $field === 'humidity_percent' || $field === 'motor_pwm' || $field === 'motor_running' || $field === 'motor_state' || $field === 'wifi_connected' || $field === 'timestamp' || $field === 'uptime_ms'"
       }
     },
     "customerRobotAccess": {

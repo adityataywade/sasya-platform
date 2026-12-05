@@ -47,7 +47,7 @@ export function resetControllerState() {
 }
 
 /**
- * Renders the Industrial Customer Robot Control Cockpit.
+ * Renders the customer controls for an assigned robot.
  *
  * @param {object} params
  * @param {object} params.robot - Assigned robot record
@@ -93,28 +93,28 @@ export function renderControlPanel({ robot, telemetry, user }) {
       <div class="control-header-row">
         <div class="control-title-block">
           <div class="control-eyebrow-row">
-            <span class="eyebrow">Mission Operations</span>
+            <span class="eyebrow">Robot controls</span>
             <span class="control-availability-pill ${availability.available ? 'is-available' : 'is-suspended'}">
               <span class="status-dot" aria-hidden="true"></span>
-              ${availability.available ? 'Controls Ready' : 'Controls Suspended'}
+              ${availability.available ? 'Available' : 'Unavailable'}
             </span>
           </div>
-          <h2 id="controller-heading" class="control-main-heading">Equipment Operating Controller</h2>
+          <h2 id="controller-heading" class="control-main-heading">Cleaning controls</h2>
           <p class="control-sub-heading">
-            Authenticated command dispatch for <strong>${escapeHtml(robot.name || robot.id)}</strong> (${escapeHtml(robot.model || 'SCR Alpha')})
+            Start, pause, or stop cleaning for <strong>${escapeHtml(robot.name || robot.id)}</strong>.
           </p>
         </div>
 
         <div class="control-machine-badge-cluster">
           <div class="control-telemetry-chip">
-            <span class="subtle-caption">Operating Mode</span>
+            <span class="subtle-caption">Cleaning status</span>
             <span class="status ${stateDisplay.badgeClass}">
               <span class="status-dot" aria-hidden="true"></span>
               ${escapeHtml(stateDisplay.label)}
             </span>
           </div>
-          <div class="control-telemetry-chip" title="Telemetry reported at: ${escapeHtml(lastPacketDate)}">
-            <span class="subtle-caption">Signal Freshness</span>
+          <div class="control-telemetry-chip" title="Last update: ${escapeHtml(lastPacketDate)}">
+            <span class="subtle-caption">Last update</span>
             <span class="control-chip-val font-mono">${escapeHtml(lastPacketAge)}</span>
           </div>
         </div>
@@ -133,7 +133,7 @@ export function renderControlPanel({ robot, telemetry, user }) {
             </svg>
           </div>
           <div class="notice-text">
-            <strong>Control Action Unavailable:</strong>
+            <strong>Controls unavailable:</strong>
             <span>${escapeHtml(availability.reason)}</span>
           </div>
         </div>
@@ -179,15 +179,15 @@ export function renderControlPanel({ robot, telemetry, user }) {
             data-command="start"
             data-robot-id="${escapeHtml(robot.id)}"
             ${permissions.canStart ? '' : 'disabled'}
-            title="${escapeHtml(permissions.reasons.start || 'Request a new automated cleaning cycle')}"
-            aria-label="Start automated cleaning cycle"
+            title="${escapeHtml(permissions.reasons.start || 'Start a cleaning run')}"
+            aria-label="Start cleaning"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
             <span class="btn-label">Start Cleaning</span>
           </button>
-          <span class="btn-caption">${escapeHtml(permissions.reasons.start ? 'Unavailable in current state' : 'Initiates array traverse')}</span>
+          <span class="btn-caption">${escapeHtml(permissions.reasons.start ? 'Currently unavailable' : 'Begin a cleaning run')}</span>
         </div>
 
         <!-- 2. Pause -->
@@ -198,8 +198,8 @@ export function renderControlPanel({ robot, telemetry, user }) {
             data-command="pause"
             data-robot-id="${escapeHtml(robot.id)}"
             ${permissions.canPause ? '' : 'disabled'}
-            title="${escapeHtml(permissions.reasons.pause || 'Temporarily pause active cleaning traversal')}"
-            aria-label="Pause active cleaning cycle"
+            title="${escapeHtml(permissions.reasons.pause || 'Pause the current cleaning run')}"
+            aria-label="Pause cleaning"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
               <rect x="6" y="4" width="4" height="16" rx="1"></rect>
@@ -207,7 +207,7 @@ export function renderControlPanel({ robot, telemetry, user }) {
             </svg>
             <span class="btn-label">Pause</span>
           </button>
-          <span class="btn-caption">${escapeHtml(permissions.reasons.pause ? 'Only while running' : 'Holds current position')}</span>
+          <span class="btn-caption">${escapeHtml(permissions.reasons.pause ? 'Available while cleaning' : 'Pause the current run')}</span>
         </div>
 
         <!-- 3. Resume -->
@@ -218,8 +218,8 @@ export function renderControlPanel({ robot, telemetry, user }) {
             data-command="resume"
             data-robot-id="${escapeHtml(robot.id)}"
             ${permissions.canResume ? '' : 'disabled'}
-            title="${escapeHtml(permissions.reasons.resume || 'Resume paused cleaning run')}"
-            aria-label="Resume paused cleaning cycle"
+            title="${escapeHtml(permissions.reasons.resume || 'Continue the paused cleaning run')}"
+            aria-label="Resume cleaning"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
               <polygon points="5 4 15 12 5 20 5 4"></polygon>
@@ -227,7 +227,7 @@ export function renderControlPanel({ robot, telemetry, user }) {
             </svg>
             <span class="btn-label">Resume</span>
           </button>
-          <span class="btn-caption">${escapeHtml(permissions.reasons.resume ? 'Only while paused' : 'Continues scheduled run')}</span>
+          <span class="btn-caption">${escapeHtml(permissions.reasons.resume ? 'Available while paused' : 'Continue cleaning')}</span>
         </div>
 
         <!-- 4. Stop Cleaning (Controlled Stop) -->
@@ -238,15 +238,15 @@ export function renderControlPanel({ robot, telemetry, user }) {
             data-command="stop"
             data-robot-id="${escapeHtml(robot.id)}"
             ${permissions.canStop ? '' : 'disabled'}
-            title="${escapeHtml(permissions.reasons.stop || 'Controlled stop of cleaning cycle')}"
-            aria-label="Controlled stop of cleaning run"
+            title="${escapeHtml(permissions.reasons.stop || 'Stop the current cleaning run')}"
+            aria-label="Stop cleaning"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
               <rect x="4" y="4" width="16" height="16" rx="2"></rect>
             </svg>
             <span class="btn-label">Stop Cleaning</span>
           </button>
-          <span class="btn-caption">${escapeHtml(permissions.reasons.stop ? 'Only during active run' : 'Controlled cycle shutdown')}</span>
+          <span class="btn-caption">${escapeHtml(permissions.reasons.stop ? 'Available while cleaning' : 'End the current run')}</span>
         </div>
 
       </div>
@@ -257,8 +257,8 @@ export function renderControlPanel({ robot, telemetry, user }) {
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
         </svg>
         <p class="safety-disclaimer-text">
-          <strong>Operational Safety Notice:</strong>
-          Normal Stop requests a controlled software cycle termination. This portal does <em>not</em> provide the machine's physical Emergency-Stop function. In case of imminent site hazard, engage the physical emergency button located on the array mounting structure.
+          <strong>Safety notice:</strong>
+          Stop is not the physical emergency stop. If there is a safety concern, use the emergency stop at the installation site and follow your site's safety procedure.
         </p>
       </div>
 
@@ -289,7 +289,7 @@ function renderConfirmationModal() {
           </div>
           <div>
             <h3 id="confirm-modal-title" class="confirm-modal-title">${escapeHtml(dialog.title)}</h3>
-            <p class="confirm-modal-sub">${escapeHtml(dialog.subtitle || 'Please verify machine safety before continuing.')}</p>
+            <p class="confirm-modal-sub">${escapeHtml(dialog.subtitle || 'Please check that it is safe to continue.')}</p>
           </div>
         </div>
 
@@ -299,7 +299,7 @@ function renderConfirmationModal() {
             dialog.command === 'stop'
               ? `
             <div class="confirm-warning-box">
-              <strong>Notice:</strong> This is a normal operational stop. The robot will finish its current deceleration sequence and disengage the cleaning brush.
+              <strong>Notice:</strong> This will stop the current cleaning run. It does not replace the physical emergency stop.
             </div>
           `
               : ''
@@ -309,7 +309,7 @@ function renderConfirmationModal() {
         <div class="confirm-modal-actions">
           <button type="button" class="button button-secondary" id="confirm-cancel-action">Cancel</button>
           <button type="button" class="button ${dialog.command === 'stop' ? 'button-danger' : 'button-primary'}" id="confirm-proceed-action" data-confirm-command="${dialog.command}">
-            Confirm & Dispatch
+            Confirm
           </button>
         </div>
       </div>
@@ -334,9 +334,9 @@ export function bindControlPanel(root, onRequestUpdate) {
       const robotId = button.dataset.robotId;
       if (!command || !robotId || button.disabled) return;
 
-      let title = `Start Cleaning Cycle?`;
-      let subtitle = `Dispatches start command to SCR Alpha hardware.`;
-      let message = `The cleaning robot will engage the dry-sweep roller brush and begin traversing the photovoltaic panel row. Ensure the array path is clear of obstructions.`;
+      let title = `Start cleaning?`;
+      let subtitle = `Your robot will begin a cleaning run.`;
+      let message = `Make sure the robot and solar panel area are clear before starting.`;
       let tone = 'info';
 
       if (command === 'pause') {

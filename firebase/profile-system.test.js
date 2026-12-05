@@ -80,8 +80,8 @@ const MOCK_ROBOTS = [
   const html = renderProfile(MOCK_USER, MOCK_ROBOTS, MOCK_PROFILE);
   assert.ok(html.includes('Rajesh Patel'), 'Renders customer full name');
   assert.ok(html.includes('customer@sasya.io'), 'Renders customer email');
-  assert.ok(html.includes('Verified Customer'), 'Renders role badge');
-  assert.ok(html.includes('2 Cleaning Robots'), 'Renders provisioned equipment count');
+  assert.ok(html.includes('Customer account'), 'Renders customer account badge');
+  assert.ok(html.includes('Robots:') && html.includes('2'), 'Renders provisioned robot count');
   assert.ok(html.includes('SolarTech Solutions'), 'Renders certified partner name');
   assert.ok(html.includes('Baramati Solar Array'), 'Renders primary solar array');
   console.log('✓ Test 1: Authenticated customer can view their profile');
@@ -360,8 +360,8 @@ const MOCK_ROBOTS = [
   assert.equal(result.preferences.maintenanceReminder, true);
 
   const html = renderProfile(MOCK_USER, MOCK_ROBOTS, MOCK_PROFILE);
-  assert.ok(html.includes('Automated Notification Service Status'), 'Transparently notes gateway status');
-  console.log('✓ Test 15: Notification preferences validated and transparent gateway note rendered');
+  assert.ok(html.includes('Email and text alerts are not available yet'), 'Transparently notes alert availability');
+  console.log('✓ Test 15: Notification preferences and alert availability note rendered');
 }
 
 // ── Test 16: Missing support information is handled properly ──────────
@@ -369,7 +369,7 @@ const MOCK_ROBOTS = [
   assert.equal(CUSTOMER_SUPPORT_INFO.officialEmail, 'adityataywade.sasya@gmail.com');
   const html = renderProfile(MOCK_USER, MOCK_ROBOTS, MOCK_PROFILE);
   assert.ok(html.includes('adityataywade.sasya@gmail.com'), 'Renders verified support email');
-  assert.ok(html.includes('Support Hours:'), 'Renders verified support hours');
+  assert.ok(html.includes('Support hours:'), 'Renders verified support hours');
   assert.ok(!html.includes('+1 800 000 0000'), 'Never invents fake toll-free phone number');
   console.log('✓ Test 16: Verified support email rendered without fabricated phone numbers');
 }
@@ -400,8 +400,8 @@ const MOCK_ROBOTS = [
   });
 
   assert.ok(dashboardHtml.includes('Rajesh Patel'), 'Dashboard greeting displays customer profile name');
-  assert.ok(dashboardHtml.includes('Operating Parameters'), 'Dashboard sections remain intact');
-  assert.ok(dashboardHtml.includes('Recent Cleaning Activity'), 'Dashboard recent activity remains intact');
+  assert.ok(dashboardHtml.includes('Robot details'), 'Customer-friendly robot details remain visible');
+  assert.ok(dashboardHtml.includes('Cleaning activity'), 'Dashboard recent activity remains visible');
   console.log('✓ Test 18: Existing customer dashboard and navigation remain fully functional');
 }
 

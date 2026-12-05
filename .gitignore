@@ -27,6 +27,7 @@ database-debug.log
 # Service account keys — NEVER commit these
 *-service-account*.json
 *serviceAccountKey*.json
+/firmware/esp32/secrets.h
 
 # IDE
 .vscode/

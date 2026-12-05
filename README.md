@@ -24,6 +24,7 @@ Comprehensive developer documentation is available in `docs/architecture/`:
 - [Customer Portal Architecture](./docs/architecture/customer-portal-architecture.md)
 - [Firebase Data Architecture](./docs/architecture/firebase-data-architecture.md)
 - [Telemetry Data Contract & ESP8266 IoT Architecture](./docs/architecture/telemetry-data-contract.md)
+- [ESP32 Sensor-to-Website Integration and Test Guide](./docs/architecture/esp32-sensor-to-website.md)
 - [Command System Architecture](./docs/architecture/command-system-architecture.md)
 - [Security & Permissions Architecture](./docs/architecture/security-and-permissions.md)
 - [Production Deployment & Release Guide](./docs/architecture/production-deployment-guide.md)

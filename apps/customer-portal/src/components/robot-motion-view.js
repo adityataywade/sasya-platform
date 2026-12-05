@@ -124,8 +124,8 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
   const isCleaning = isOnline && (rawStatus === 'cleaning' || rawStatus === 'running');
   const isStale = telemetry?.connectivity?.isStale ?? (!fresh && telemetry?.timestamp !== null && telemetry?.timestamp !== undefined);
   const isOffline = telemetry?.connectivity?.status === 'offline' || (!telemetry || rawStatus === 'offline' || telemetry?.timestamp === null);
-  const isEStop = Boolean(telemetry?.safety?.emergencyStopActive || telemetry?.emergencyStopActive);
-  const isObstacle = Boolean(telemetry?.safety?.obstacleDetected || telemetry?.obstacleDetected);
+  const isEStop = telemetry?.safety?.emergencyStopActive === true || telemetry?.emergencyStopActive === true;
+  const isObstacle = telemetry?.safety?.obstacleDetected === true || telemetry?.obstacleDetected === true;
 
   // Position calculation for SVG carriage (Array travel zone is X: 80 to X: 840, width = 760)
   const travelOriginX = 80;
@@ -145,10 +145,10 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
   }
 
   // Telemetry status description
-  let stateTitle = 'Autonomous Array Cleaning';
-  let stateSubtitle = 'Robot traversing photovoltaic string and sweeping panel surface';
-  let statusBadgeClass = 'badge-status-cleaning';
-  let statusBadgeLabel = 'Active Cleaning';
+  let stateTitle = 'Robot activity';
+  let stateSubtitle = 'Waiting for an update from the robot.';
+  let statusBadgeClass = 'badge-status-idle';
+  let statusBadgeLabel = 'Status unavailable';
 
   if (isEStop) {
     stateTitle = 'Emergency Interlock Engaged';
@@ -166,15 +166,30 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
     statusBadgeClass = 'badge-status-delayed';
     statusBadgeLabel = 'Position Frozen (Stale)';
   } else if (isOffline) {
-    stateTitle = 'Equipment Offline / Standby';
-    stateSubtitle = 'Machine docked or disconnected from telemetry network';
+    stateTitle = 'Robot offline';
+    stateSubtitle = 'The robot is not currently sending updates.';
     statusBadgeClass = 'badge-status-offline';
-    statusBadgeLabel = 'Offline / Standby';
-  } else if (rawStatus === 'idle') {
-    stateTitle = 'Stationary at Array Position';
-    stateSubtitle = 'Drive motors standby — ready for scheduled maintenance run';
+    statusBadgeLabel = 'Offline';
+  } else if (isCleaning) {
+    stateTitle = 'Cleaning in progress';
+    stateSubtitle = 'The robot is moving across the solar panels.';
+    statusBadgeClass = 'badge-status-cleaning';
+    statusBadgeLabel = 'Cleaning';
+  } else if (rawStatus === 'paused') {
+    stateTitle = 'Cleaning paused';
+    stateSubtitle = 'The robot has paused its cleaning run.';
     statusBadgeClass = 'badge-status-idle';
-    statusBadgeLabel = 'Standby / Idle';
+    statusBadgeLabel = 'Paused';
+  } else if (rawStatus === 'idle') {
+    stateTitle = 'Waiting for scheduled cleaning';
+    stateSubtitle = 'The robot is not currently cleaning.';
+    statusBadgeClass = 'badge-status-idle';
+    statusBadgeLabel = 'Ready';
+  } else if (rawStatus === 'completed') {
+    stateTitle = 'Cleaning complete';
+    stateSubtitle = 'The last cleaning run is complete.';
+    statusBadgeClass = 'badge-status-idle';
+    statusBadgeLabel = 'Complete';
   }
 
   // Screen reader description
@@ -191,7 +206,7 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
       <div class="vis-header-container">
         <div class="vis-title-group">
           <div class="vis-eyebrow-row">
-            <span class="eyebrow">Real-Time Operational Twin</span>
+            <span class="eyebrow">Robot activity</span>
             <span class="vis-beacon-indicator ${isCleaning ? 'beacon-pulse-emerald' : isEStop || isObstacle ? 'beacon-pulse-alert' : isStale ? 'beacon-stale' : 'beacon-idle'}" aria-hidden="true"></span>
           </div>
           <h2 id="robot-vis-heading" class="vis-main-heading">${escapeHtml(stateTitle)}</h2>
@@ -213,7 +228,7 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
                 <line x1="8" y1="21" x2="16" y2="21"></line>
                 <line x1="12" y1="17" x2="12" y2="21"></line>
               </svg>
-              Operational Twin
+              Robot view
             </button>
             <button
               type="button"

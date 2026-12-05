@@ -14,8 +14,8 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
     <div class="page-intro">
       <div class="page-intro-header">
         <div>
-          <p class="eyebrow">Fleet Management</p>
-          <h1>My Robots</h1>
+          <p class="eyebrow">Your equipment</p>
+          <h1>My robots</h1>
         </div>
         <div class="page-intro-actions">
           <span class="badge-count">${countLabel}</span>
@@ -34,7 +34,7 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
         </div>
       </div>
       <p class="intro-description">
-        Equipment assigned to your customer account. Review real-time operational status, verified telemetry, and open individual machine diagnostics.
+        Check whether your robots are online, see their latest cleaning activity, and review important updates.
       </p>
     </div>
 
@@ -46,12 +46,18 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
             .map((robot) => {
               const telemetry = telemetryByRobot[robot.id];
               const conn = formatConnectionState(telemetry);
-              const op = formatOperationState(telemetry?.operation?.state || telemetry?.status || robot.status);
+              const op = formatOperationState(
+                conn.isOnline ? telemetry?.operation?.state || telemetry?.status || robot.status : 'offline'
+              );
               const siteName = robot.installationSite || robot.siteName || 'Installation site pending registration';
               const lastSeen = ageLabel(telemetry?.timestamp);
 
-              const hasEStop = Boolean(telemetry?.safety?.emergencyStopActive);
-              const hasObstacle = Boolean(telemetry?.obstacleDetected);
+              const emergencyStop = telemetry?.safety?.emergencyStopActive;
+              const obstacle = telemetry?.safety?.obstacleDetected ?? telemetry?.obstacleDetected;
+              const hasEStop = emergencyStop === true;
+              const hasObstacle = obstacle === true;
+              const safetyChecksConfirmed =
+                conn.isOnline && emergencyStop === false && obstacle === false;
               const isMaintenanceWarning =
                 robot.maintenanceStatus === 'warning' || robot.maintenanceStatus === 'critical';
 
@@ -61,7 +67,7 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
                     <div class="fleet-card-title-group">
                       <div class="fleet-identity-tags">
                         <span class="fleet-model-pill">${escapeHtml(robot.model || 'SCR Alpha A1')}</span>
-                        <span class="fleet-serial-tag" title="Hardware Serial Number">S/N: ${escapeHtml(robot.id)}</span>
+                        <span class="fleet-serial-tag">ID: ${escapeHtml(robot.id)}</span>
                         ${robot.isSimulated ? '<span class="badge-sim-tag">SIMULATION</span>' : ''}
                       </div>
                       <h2 class="fleet-robot-title">${escapeHtml(robot.name || 'Solar Cleaning Robot')}</h2>
@@ -93,7 +99,7 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
                       <strong>${displayTelemetryMetric(telemetry?.batteryPercent, '%', 'Not reported')}</strong>
                     </div>
                     <div class="fleet-mini-metric">
-                      <span class="mini-label">Array Temp</span>
+                      <span class="mini-label">Panel temperature</span>
                       <strong>${displayTelemetryMetric(telemetry?.temperatureC, '°C', 'Not reported')}</strong>
                     </div>
                     <div class="fleet-mini-metric">
@@ -109,40 +115,46 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
                         ? `
                         <div class="fleet-health-alert alert-danger">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                          <span><strong>E-Stop Active:</strong> Emergency Stop loop is open on-site.</span>
+                          <span><strong>${conn.isOnline ? 'Emergency stop active:' : 'Last report: emergency stop active.'}</strong> Contact your service partner for help.</span>
                         </div>
                       `
                         : hasObstacle
                         ? `
                         <div class="fleet-health-alert alert-warning">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                          <span><strong>Obstacle Detected:</strong> Ultrasonic sensor reported clearance obstruction.</span>
+                          <span><strong>${conn.isOnline ? 'Obstacle reported:' : 'Last report: obstacle detected.'}</strong> Contact your service partner if it remains.</span>
                         </div>
                       `
                         : isMaintenanceWarning
                         ? `
                         <div class="fleet-health-alert alert-warning">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-                          <span><strong>Maintenance Flag:</strong> Inspection recommended by service partner.</span>
+                          <span><strong>Service needed:</strong> Please contact your service partner.</span>
                         </div>
                       `
-                        : `
+                        : safetyChecksConfirmed
+                        ? `
                         <div class="fleet-health-nominal">
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                          <span>Safety loop nominal · Subsystems operational</span>
+                            <span>No safety issues reported in the latest update</span>
                         </div>
+                        `
+                        : `
+                          <div class="fleet-health-nominal">
+                            <span>Safety status not confirmed</span>
+                          </div>
                       `
                     }
                   </div>
 
                   <div class="fleet-card-footer">
-                    <span class="fleet-footer-hint">Direct telemetry & equipment diagnostics</span>
+                    <span class="fleet-footer-hint">Last update: ${escapeHtml(lastSeen)}</span>
                     <a
                       href="#/robots/${encodeURIComponent(robot.id)}"
                       class="button button-primary button-sm"
                       aria-label="View details for ${escapeHtml(robot.name || robot.id)}"
                     >
-                      View Details
+                      View robot
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6"></polyline>
                       </svg>
@@ -165,13 +177,12 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
               <path d="M12 2v2"></path>
             </svg>
           </div>
-          <h2 id="no-equipment-title">No Equipment Assigned</h2>
+          <h2 id="no-equipment-title">No robots assigned yet</h2>
           <p>
-            There is currently no solar cleaning equipment assigned to your account.
-            When your solar installation is provisioned with Sasya robotics, your assigned machines will automatically appear here.
+            Robots will appear here once they have been assigned to your account.
           </p>
           <p class="empty-state-hint">
-            If you believe equipment should already be visible, please contact your installation partner or Sasya support.
+            If you think a robot is missing, contact your service partner.
           </p>
         </section>
       `

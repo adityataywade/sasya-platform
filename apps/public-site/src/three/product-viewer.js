@@ -2,25 +2,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createHeroTextures } from './procedural-textures.js';
-import { buildSolarRoboticsEnvironment } from './scr-concept-model.js';
+import {
+  buildSolarRoboticsEnvironment,
+  VIEWER_PART_TO_SUBSYSTEMS,
+  updateSubsystemVisuals,
+} from './scr-concept-model.js';
+import { configureSceneLighting, dampValue } from './scene-helpers.js';
 
 const DEFAULT_CAMERA = {
   pos: new THREE.Vector3(-3.1, 2.25, 5.4),
   target: new THREE.Vector3(0.0, 0.35, 0.0),
 };
 
-const PART_LOCAL_ANCHORS = {
-  chassis: new THREE.Vector3(0.0, 0.25, 0.16),
-  brush: new THREE.Vector3(-0.04, 0.0, 0.06),
-  drive: new THREE.Vector3(0.0, 1.31, 0.08),
-  electronics: new THREE.Vector3(0.0, 0.28, 0.31),
-  power: new THREE.Vector3(0.0, -0.45, 0.28),
-};
-
 /**
  * Mounts the interactive Three.js SCR Alpha A1 Concept Inspector.
- * Supports rotate, button/optional-wheel zoom, camera reset, subsystem focus highlights,
- * sweep motion toggle, reduced-motion static rendering, and full resource disposal.
+ * Supports rotate, button/optional-wheel zoom, camera reset, Explode/Assemble mode,
+ * subsystem emissive focus, sweep motion toggle, reduced-motion static rendering,
+ * and full resource disposal.
  */
 export async function mountProductViewer3D(
   container,
@@ -87,43 +85,26 @@ export async function mountProductViewer3D(
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d1a29);
-  scene.fog = new THREE.FogExp2(0x0d1a29, 0.042);
 
   const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
   camera.position.copy(DEFAULT_CAMERA.pos);
 
+  let envTexture = null;
   if (!isLowPower) {
     pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRenderTarget.texture;
-    scene.environmentIntensity = 0.45;
+    envTexture = envRenderTarget.texture;
     roomEnv.dispose();
   }
 
-  const hemiLight = new THREE.HemisphereLight(0x95bee0, 0x101f30, 0.78);
-  scene.add(hemiLight);
-
-  const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.35);
-  keyLight.position.set(5.4, 7.0, 5.6);
-  if (enableShadows) {
-    keyLight.castShadow = true;
-    const shadowSize = isMobile ? 512 : 1024;
-    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
-    keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 22;
-    keyLight.shadow.camera.left = -6;
-    keyLight.shadow.camera.right = 6;
-    keyLight.shadow.camera.top = 4.5;
-    keyLight.shadow.camera.bottom = -4.5;
-    keyLight.shadow.bias = -0.0005;
-  }
-  scene.add(keyLight);
-
-  const rimLight = new THREE.DirectionalLight(0xa7d88e, 0.9);
-  rimLight.position.set(-5.2, 3.2, -4.2);
-  scene.add(rimLight);
+  configureSceneLighting(scene, {
+    sharedEnv: { envTexture, enableShadows },
+    bgColor: 0x0a1522,
+    fogDensity: 0.042,
+    isMobile,
+    envIntensity: 0.46,
+  });
 
   const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   textures = createHeroTextures(maxAniso);
@@ -134,10 +115,11 @@ export async function mountProductViewer3D(
   });
   environment.robotRoot.position.x = 0.0;
   environment.dustMaterial.uniforms.uRobotX.value = 0.0;
+  environment.dustMaterial.uniforms.uDirection.value = 1;
   scene.add(environment.root);
 
-  // Subtle 3D focus ring attached inside robotRoot for component highlight
-  const ringGeo = new THREE.RingGeometry(0.16, 0.205, 32);
+  // Precision 3D focus reticle linked to subsystem anchorLocal
+  const ringGeo = new THREE.RingGeometry(0.14, 0.175, 32);
   const ringMat = new THREE.MeshBasicMaterial({
     color: 0xa7d88e,
     side: THREE.DoubleSide,
@@ -165,18 +147,20 @@ export async function mountProductViewer3D(
   controls.enableDamping = !reducedMotion;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  // Keep wheel zoom off by default so page scroll is never hijacked
   controls.enableZoom = false;
-  controls.minDistance = 2.1;
+  controls.minDistance = 2.0;
   controls.maxDistance = 10.5;
   controls.minPolarAngle = THREE.MathUtils.degToRad(18);
   controls.maxPolarAngle = THREE.MathUtils.degToRad(84);
   controls.target.copy(DEFAULT_CAMERA.target);
   controls.update();
 
-  // Animation & Tween State
+  // Animation, Explode & Tween State
   let isVisible = true;
   let isSweeping = !reducedMotion;
+  let activePartId = 'overview';
+  let explodeTarget = 0;
+  let explodeCurrent = 0;
   let robotX = 0.0;
   let robotDirection = 1;
   let cameraTween = null;
@@ -212,7 +196,7 @@ export async function mountProductViewer3D(
     lastNow = now;
 
     if (cameraTween) {
-      cameraTween.progress = Math.min(1, cameraTween.progress + dt * 1.9);
+      cameraTween.progress = Math.min(1, cameraTween.progress + dt * 2.1);
       const t = 1 - Math.pow(1 - cameraTween.progress, 3);
       camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, t);
       controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, t);
@@ -221,7 +205,9 @@ export async function mountProductViewer3D(
       }
     }
 
-    if (isSweeping && !reducedMotion) {
+    const inspectLocked = activePartId !== 'overview' || explodeTarget > 0;
+
+    if (isSweeping && !reducedMotion && !inspectLocked) {
       const speed = 0.36;
       const limit = environment.travelLimitX * 0.72;
       const prevX = robotX;
@@ -240,9 +226,37 @@ export async function mountProductViewer3D(
       });
       environment.brushGroup.rotation.y += dt * 4.5 * robotDirection;
       environment.dustMaterial.uniforms.uRobotX.value = robotX;
+      environment.dustMaterial.uniforms.uDirection.value = robotDirection;
+    } else if (inspectLocked && !reducedMotion) {
+      // Gently center carriage to x=0 so subsystem inspection & explode camera align accurately
+      robotX = dampValue(robotX, 0, 5.0, dt);
+      environment.robotRoot.position.x = robotX;
+      environment.dustMaterial.uniforms.uRobotX.value = robotX;
+      if (isSweeping) {
+        environment.brushGroup.rotation.y += dt * 3.0;
+      }
     }
 
-    if (focusReticle.visible) {
+    explodeCurrent = reducedMotion
+      ? explodeTarget
+      : dampValue(explodeCurrent, explodeTarget, 6.2, dt);
+
+    const activeKeys = VIEWER_PART_TO_SUBSYSTEMS[activePartId] || [];
+    updateSubsystemVisuals(environment.subsystems, {
+      explodeAmount: explodeCurrent,
+      activeKeys,
+      pulse: reducedMotion ? 0 : Math.sin(now * 0.004) * 0.5 + 0.5,
+    });
+
+    if (focusReticle.visible && activeKeys.length > 0) {
+      const entry = environment.subsystems[activeKeys[0]];
+      if (entry) {
+        focusReticle.position.set(
+          entry.group.position.x + entry.anchorLocal.x,
+          entry.group.position.y + entry.anchorLocal.y,
+          entry.group.position.z + entry.anchorLocal.z + 0.08
+        );
+      }
       const pulse = 1 + Math.sin(now * 0.004) * 0.08;
       focusReticle.scale.set(pulse, pulse, 1);
     }
@@ -341,19 +355,36 @@ export async function mountProductViewer3D(
   return {
     focusPart(part) {
       if (!part) return;
-      const anchor = PART_LOCAL_ANCHORS[part.id];
-      if (anchor) {
-        focusReticle.position.copy(anchor);
-        focusReticle.visible = true;
-      } else {
-        focusReticle.visible = false;
+      activePartId = part.id || 'overview';
+      const activeKeys = VIEWER_PART_TO_SUBSYSTEMS[activePartId] || [];
+      focusReticle.visible = activeKeys.length > 0;
+      if (reducedMotion) {
+        robotX = 0;
+        environment.robotRoot.position.x = 0;
+        updateSubsystemVisuals(environment.subsystems, {
+          explodeAmount: explodeTarget,
+          activeKeys,
+          pulse: 0.5,
+        });
       }
-      // Adjust target X by current robotX so camera centers on the robot cleanly
-      const offsetTarget = [part.targetPos[0] + robotX, part.targetPos[1], part.targetPos[2]];
-      const offsetCam = [part.cameraPos[0] + robotX, part.cameraPos[1], part.cameraPos[2]];
-      tweenCameraTo(offsetCam, offsetTarget);
+      tweenCameraTo(part.cameraPos, part.targetPos);
+    },
+    setExploded(exploded) {
+      explodeTarget = exploded ? 1 : 0;
+      if (reducedMotion) {
+        explodeCurrent = explodeTarget;
+        robotX = 0;
+        environment.robotRoot.position.x = 0;
+        updateSubsystemVisuals(environment.subsystems, {
+          explodeAmount: explodeCurrent,
+          activeKeys: VIEWER_PART_TO_SUBSYSTEMS[activePartId] || [],
+          pulse: 0.5,
+        });
+        renderOnce();
+      }
     },
     resetCamera() {
+      activePartId = 'overview';
       focusReticle.visible = false;
       tweenCameraTo(
         [DEFAULT_CAMERA.pos.x + robotX, DEFAULT_CAMERA.pos.y, DEFAULT_CAMERA.pos.z],
@@ -392,4 +423,3 @@ export async function mountProductViewer3D(
     },
   };
 }
-

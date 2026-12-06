@@ -1,0 +1,886 @@
+/**
+ * Sasya Innovations — Interactive Solar Roof Planner & Cost Estimator Styles
+ */
+
+.planner-shell {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* ── 7-Step Guided Progress Bar ────────────────────────────────────────────── */
+
+.planner-stepper {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  background-color: var(--color-navy);
+  overflow: hidden;
+}
+
+.planner-step-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-right: 1px solid var(--border-dark);
+  background-color: transparent;
+  color: var(--ink-on-dark-muted);
+  text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.planner-step-btn:last-child {
+  border-right: 0;
+}
+
+.planner-step-btn:hover {
+  background-color: rgba(36, 61, 88, 0.55);
+  color: var(--color-white);
+}
+
+.planner-step-btn.is-active {
+  background-color: var(--color-steel);
+  color: var(--color-white);
+  box-shadow: inset 0 -3px 0 var(--color-green);
+}
+
+.planner-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-soft-green);
+}
+
+.planner-step-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ── Live KPI Strip ────────────────────────────────────────────────────────── */
+
+.planner-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+.planner-kpi {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-4);
+  border-right: 1px solid var(--border-light);
+}
+
+.planner-kpi:last-child {
+  border-right: 0;
+}
+
+.planner-kpi .tech-label {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.planner-kpi strong {
+  font-size: 1rem;
+  color: var(--ink-primary);
+}
+
+.planner-kpi strong small {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.planner-kpi--highlight {
+  background-color: var(--color-soft-green-tint);
+}
+
+.planner-kpi--highlight strong {
+  color: var(--color-green-dark);
+}
+
+/* ── Workspace Grid ────────────────────────────────────────────────────────── */
+
+.planner-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.35fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.planner-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+}
+
+.planner-step-header {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.planner-step-header h3 {
+  margin-top: 4px;
+  font-size: 1.2rem;
+}
+
+.planner-pane-hint {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.planner-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.planner-assumption-box {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-steel);
+  background-color: var(--color-cream-subtle);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+/* ── Step 2: Sample Panel Catalogue ────────────────────────────────────────── */
+
+.planner-catalog-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.planner-catalog-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-subtle);
+  text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.planner-catalog-card:hover {
+  border-color: var(--color-steel);
+}
+
+.planner-catalog-card.is-selected {
+  border-color: var(--color-green);
+  background-color: var(--color-soft-green-tint);
+}
+
+.planner-catalog-thumb {
+  width: 44px;
+  height: auto;
+}
+
+.planner-catalog-meta {
+  display: grid;
+  gap: 2px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.planner-catalog-meta .tech-label {
+  font-size: 0.64rem;
+  color: var(--color-green-accessible);
+}
+
+.planner-catalog-meta strong {
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.planner-catalog-price {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--color-navy);
+}
+
+.planner-orientation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.planner-toggle-group {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.planner-chip-btn {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.planner-chip-btn.is-active {
+  background-color: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-soft-green);
+}
+
+/* ── Step 3: Drag Palette & Selection Inspector ────────────────────────────── */
+
+.planner-drag-source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-green);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-soft-green-tint);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.planner-drag-source:hover {
+  transform: translateY(-1px);
+  background-color: #e3f2df;
+}
+
+.planner-drag-source-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-navy);
+  color: var(--color-soft-green);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.planner-drag-source strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+}
+
+.planner-drag-source span {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.planner-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 56px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--color-soft-green);
+  border-radius: var(--radius-xs);
+  background-color: rgba(16, 31, 48, 0.88);
+  color: var(--color-soft-green);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+
+.planner-drag-ghost.is-invalid {
+  border-color: var(--status-error-fg);
+  color: #ffb4ae;
+}
+
+.planner-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.planner-inspector-card {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-subtle);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.planner-sel-summary {
+  display: grid;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.planner-sel-summary strong {
+  color: var(--ink-primary);
+}
+
+.planner-inline-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.planner-inline-select select {
+  flex: 1;
+  min-height: 36px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-white);
+  font-size: 0.84rem;
+}
+
+/* ── Step 4, 5, 6, 7 Panes ─────────────────────────────────────────────────── */
+
+.planner-obstacle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.planner-obstacle-add-btn {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-subtle);
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.planner-obstacle-add-btn:hover {
+  border-color: var(--color-steel);
+}
+
+.planner-obstacle-add-btn strong {
+  color: var(--ink-primary);
+}
+
+.planner-obs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.82rem;
+}
+
+.planner-obs-row:last-child {
+  border-bottom: 0;
+}
+
+.planner-obs-row strong {
+  display: block;
+}
+
+.planner-metrics-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.planner-metrics-list div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.planner-metrics-list dt {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.planner-metrics-list dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.planner-compat-box {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--color-green);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-subtle);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.planner-compat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.planner-compat-box p {
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+.planner-services-box {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.planner-service-check {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-cream-subtle);
+  cursor: pointer;
+}
+
+.planner-service-check input {
+  margin-top: 3px;
+}
+
+.planner-service-check strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.planner-service-check span {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.planner-cost-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.planner-cost-item {
+  padding: var(--space-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  display: grid;
+  gap: 3px;
+}
+
+.planner-cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.planner-cost-row strong {
+  font-size: 0.84rem;
+}
+
+.planner-cost-row span {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-green-dark);
+}
+
+.planner-cost-item small {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.planner-assumptions-panel {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cream-subtle);
+  border: 1px solid var(--border-light);
+}
+
+.planner-assumptions-panel ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  display: grid;
+  gap: 4px;
+}
+
+.planner-export-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.planner-step-nav {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ── Rooftop Interactive Canvas & 3D Isometric Preview ─────────────────────── */
+
+.planner-canvas-shell {
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  background-color: var(--color-navy-deep);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.planner-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-navy);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.planner-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.planner-stage-viewport {
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.planner-roof-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--ink-on-dark-muted);
+}
+
+#planner-feedback-pill {
+  color: var(--color-soft-green);
+}
+
+#planner-feedback-pill[data-tone='error'] {
+  color: #ffb4ae;
+}
+
+.planner-perspective-frame {
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background-color: #07101b;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+.planner-roof-surface {
+  position: relative;
+  width: 100%;
+  max-height: 440px;
+  background-color: #132539;
+  background-image: linear-gradient(to right, rgba(167, 216, 142, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 216, 142, 0.08) 1px, transparent 1px);
+  background-size: 10% 12.5%;
+  border: 2px solid #8ea3b8;
+  transition: transform 520ms var(--ease-standard), box-shadow 520ms var(--ease-standard);
+}
+
+.planner-perspective-frame.is-iso .planner-roof-surface {
+  transform: rotateX(46deg) rotateZ(-22deg) scale(0.82);
+  box-shadow: 0 28px 40px rgba(0, 0, 0, 0.55);
+}
+
+.planner-usable-zone {
+  position: absolute;
+  border: 1px dashed rgba(167, 216, 142, 0.45);
+  background-color: rgba(76, 168, 61, 0.04);
+  pointer-events: none;
+}
+
+.planner-items-layer {
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes planner-panel-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.planner-roof-panel {
+  position: absolute;
+  border: 1.5px solid #96c7ec;
+  border-radius: 2px;
+  background: linear-gradient(155deg, #16446b 0%, #0f2c47 100%);
+  cursor: grab;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  animation: planner-panel-pop 180ms var(--ease-standard);
+  transition: box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.planner-perspective-frame.is-iso .planner-roof-panel {
+  box-shadow: -4px 6px 0 rgba(16, 31, 48, 0.9);
+}
+
+.planner-roof-panel:hover,
+.planner-roof-panel.is-selected {
+  border-color: var(--color-soft-green);
+  box-shadow: 0 0 0 2px rgba(76, 168, 61, 0.45);
+  z-index: 4;
+}
+
+.planner-roof-panel.is-dragging {
+  cursor: grabbing;
+  z-index: 10;
+}
+
+.planner-roof-panel.is-collision {
+  border-color: #ff6b6b !important;
+  box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.5) !important;
+}
+
+.planner-panel-grid-lines {
+  position: absolute;
+  inset: 3px;
+  background-image: linear-gradient(to right, rgba(167, 216, 142, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 216, 142, 0.2) 1px, transparent 1px);
+  background-size: 33.3% 25%;
+  pointer-events: none;
+}
+
+.planner-panel-badge {
+  position: relative;
+  z-index: 1;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: rgba(10, 21, 34, 0.78);
+  color: var(--color-soft-green);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  pointer-events: none;
+}
+
+.planner-roof-obstacle {
+  position: absolute;
+  border: 1.5px solid #8aa1b8;
+  border-radius: 2px;
+  background-color: var(--obs-color, #2e4c6d);
+  cursor: grab;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.planner-roof-obstacle.is-selected {
+  border-color: var(--color-soft-green);
+  box-shadow: 0 0 0 2px rgba(167, 216, 142, 0.45);
+  z-index: 5;
+}
+
+.planner-roof-obstacle.is-collision {
+  border-color: #ff6b6b;
+}
+
+.planner-obstacle-halo {
+  position: absolute;
+  border: 1px dashed rgba(253, 243, 223, 0.35);
+  background-color: rgba(253, 243, 223, 0.05);
+  pointer-events: none;
+}
+
+.planner-item-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--color-white);
+  text-align: center;
+  padding-inline: 2px;
+  pointer-events: none;
+}
+
+@keyframes iso-robot-sweep {
+  0%, 100% { left: 8%; }
+  50% { left: 82%; }
+}
+
+.planner-iso-robot {
+  position: absolute;
+  top: 6%;
+  width: 6%;
+  height: 28%;
+  pointer-events: none;
+  z-index: 8;
+  animation: iso-robot-sweep 6s ease-in-out infinite;
+}
+
+.planner-iso-robot-chassis {
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--color-soft-green);
+  background-color: rgba(16, 31, 48, 0.92);
+  color: var(--color-soft-green);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+}
+
+.planner-nudge-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--ink-on-dark-muted);
+}
+
+.planner-nudge-buttons {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.planner-legend-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.78rem;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.legend-swatch--panel {
+  background-color: #16446b;
+  border: 1px solid #96c7ec;
+}
+
+.legend-swatch--obs {
+  background-color: #2e4c6d;
+  border: 1px dashed rgba(253, 243, 223, 0.65);
+}
+
+.planner-canvas-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-navy);
+  border-top: 1px solid var(--border-dark);
+  color: var(--ink-on-dark);
+}
+
+.planner-canvas-footer strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--color-white);
+}
+
+.planner-canvas-footer small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--ink-on-dark-muted);
+}
+
+/* ── Enquiry Panel Below Planner ───────────────────────────────────────────── */
+
+.planner-enquiry-section-wrap {
+  margin-top: var(--space-7);
+}
+
+/* ── Responsive Breakpoints ────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .planner-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .planner-kpi-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .planner-kpi {
+    border-bottom: 1px solid var(--border-light);
+  }
+}
+
+@media (max-width: 720px) {
+  .planner-stepper {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .planner-step-btn {
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .planner-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .planner-obstacle-grid,
+  .planner-field-grid {
+    grid-template-columns: 1fr;
+  }
+}

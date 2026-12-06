@@ -19,13 +19,16 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background-color: var(--color-white);
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
   transition: box-shadow var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard);
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
 }
 
 .site-header.is-scrolled {
+  background-color: rgba(255, 255, 255, 0.92);
   box-shadow: var(--shadow-sm);
   border-bottom-color: var(--border-light);
 }
@@ -272,6 +275,8 @@
 /* ── Footer ────────────────────────────────────────────────────────────────── */
 
 .site-footer {
+  position: relative;
+  z-index: 3;
   background-color: var(--color-navy);
   color: var(--ink-on-dark);
   border-top: 3px solid var(--color-green);

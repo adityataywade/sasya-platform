@@ -37,44 +37,52 @@ const DIAGRAM_NODES = {
 
 function renderRndArchitectureDiagram() {
   return `
-    <svg viewBox="0 0 760 250" fill="none" xmlns="http://www.w3.org/2000/svg" class="rnd-diagram-svg" role="img" aria-label="High-level Sasya R&D system flow from field robotics to connected telemetry software">
-      <rect width="760" height="250" rx="8" fill="#0D1A29"/>
+    <svg viewBox="0 0 760 250" fill="none" xmlns="http://www.w3.org/2000/svg" class="rnd-diagram-svg" role="img" aria-label="Interactive Sasya R&D system flow from field robotics to connected telemetry software">
+      <rect width="760" height="250" rx="4" fill="#0A1522"/>
       <!-- Connecting Lines -->
-      <line x1="175" y1="125" x2="215" y2="125" stroke="#4CA83D" stroke-width="2" stroke-dasharray="4 4"/>
-      <line x1="365" y1="125" x2="405" y2="125" stroke="#4CA83D" stroke-width="2" stroke-dasharray="4 4"/>
-      <line x1="555" y1="125" x2="595" y2="125" stroke="#A7D88E" stroke-width="2" stroke-dasharray="4 4"/>
+      <line x1="175" y1="125" x2="215" y2="125" stroke="#4CA83D" stroke-width="2" stroke-dasharray="4 4" class="rnd-svg-link" data-svg-link="0"/>
+      <line x1="365" y1="125" x2="405" y2="125" stroke="#4CA83D" stroke-width="2" stroke-dasharray="4 4" class="rnd-svg-link" data-svg-link="1"/>
+      <line x1="555" y1="125" x2="595" y2="125" stroke="#A7D88E" stroke-width="2" stroke-dasharray="4 4" class="rnd-svg-link" data-svg-link="2"/>
 
       <!-- Node 1: Field Hardware -->
-      <rect x="25" y="55" width="150" height="140" rx="8" fill="#162B40" stroke="#365A7D" stroke-width="1.5"/>
-      <text x="42" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">01 · FIELD</text>
-      <text x="42" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">SCR Alpha A1</text>
-      <text x="42" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">6063 Gantry</text>
-      <text x="42" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Helical Brush</text>
-      <text x="42" y="176" fill="#4CA83D" font-family="JetBrains Mono, monospace" font-size="10">PROTOTYPE</text>
+      <g class="rnd-svg-node is-active" data-svg-node="field" tabindex="0" role="button" aria-label="Inspect 01 Field layer">
+        <rect x="25" y="55" width="150" height="140" rx="4" fill="#162B40" stroke="#4CA83D" stroke-width="1.8"/>
+        <text x="42" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">01 · FIELD</text>
+        <text x="42" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">SCR Alpha A1</text>
+        <text x="42" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">6063 Gantry</text>
+        <text x="42" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Helical Brush</text>
+        <text x="42" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">PROTOTYPE</text>
+      </g>
 
       <!-- Node 2: Embedded -->
-      <rect x="215" y="55" width="150" height="140" rx="8" fill="#162B40" stroke="#4CA83D" stroke-width="1.5"/>
-      <text x="232" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">02 · EMBEDDED</text>
-      <text x="232" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">ESP8266 / S3</text>
-      <text x="232" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Ultrasonic + DHT22</text>
-      <text x="232" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Physical E-Stop</text>
-      <text x="232" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">EXPERIMENTAL</text>
+      <g class="rnd-svg-node" data-svg-node="embedded" tabindex="0" role="button" aria-label="Inspect 02 Embedded layer">
+        <rect x="215" y="55" width="150" height="140" rx="4" fill="#162B40" stroke="#2D4966" stroke-width="1.5"/>
+        <text x="232" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">02 · EMBEDDED</text>
+        <text x="232" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">ESP8266 / S3</text>
+        <text x="232" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Ultrasonic + DHT22</text>
+        <text x="232" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Physical E-Stop</text>
+        <text x="232" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">EXPERIMENTAL</text>
+      </g>
 
       <!-- Node 3: Telemetry Contract -->
-      <rect x="405" y="55" width="150" height="140" rx="8" fill="#162B40" stroke="#365A7D" stroke-width="1.5"/>
-      <text x="422" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">03 · TELEMETRY</text>
-      <text x="422" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">Schema v1</text>
-      <text x="422" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Null-safe fields</text>
-      <text x="422" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">&gt;5m Stale Freeze</text>
-      <text x="422" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">VALIDATED</text>
+      <g class="rnd-svg-node" data-svg-node="telemetry" tabindex="0" role="button" aria-label="Inspect 03 Telemetry layer">
+        <rect x="405" y="55" width="150" height="140" rx="4" fill="#162B40" stroke="#2D4966" stroke-width="1.5"/>
+        <text x="422" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">03 · TELEMETRY</text>
+        <text x="422" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">Schema v1</text>
+        <text x="422" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Null-safe fields</text>
+        <text x="422" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">&gt;5m Stale Freeze</text>
+        <text x="422" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">VALIDATED</text>
+      </g>
 
       <!-- Node 4: Connected Software -->
-      <rect x="595" y="55" width="140" height="140" rx="8" fill="#162B40" stroke="#365A7D" stroke-width="1.5"/>
-      <text x="612" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">04 · SOFTWARE</text>
-      <text x="612" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">Digital Twin</text>
-      <text x="612" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Cycle Control</text>
-      <text x="612" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">1 Hz Simulator</text>
-      <text x="612" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">ACTIVE</text>
+      <g class="rnd-svg-node" data-svg-node="software" tabindex="0" role="button" aria-label="Inspect 04 Software layer">
+        <rect x="595" y="55" width="140" height="140" rx="4" fill="#162B40" stroke="#2D4966" stroke-width="1.5"/>
+        <text x="612" y="84" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">04 · SOFTWARE</text>
+        <text x="612" y="110" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600">Digital Twin</text>
+        <text x="612" y="132" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">Cycle Control</text>
+        <text x="612" y="150" fill="#B6C6D6" font-family="Inter, sans-serif" font-size="12">1 Hz Simulator</text>
+        <text x="612" y="176" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="10">ACTIVE</text>
+      </g>
     </svg>
   `;
 }
@@ -117,12 +125,12 @@ export function renderRndPage() {
             eyebrow: '01 / System Concept Flow',
             title: 'From photovoltaic surface to operational visibility.',
             intro:
-              'High-level architecture showing how field mechanics, embedded safety, and validated telemetry connect without exposing internal infrastructure or customer data.',
+              'Click any layer or node below to inspect how field mechanics, embedded safety, and validated telemetry connect.',
           })}
 
           <div class="rnd-diagram-card" id="rnd-arch-title">
             <div class="rnd-diagram-bar">
-              <span class="tech-label" style="color: var(--color-soft-green);">CONCEPT ARCHITECTURE FLOW</span>
+              <span class="tech-label" style="color: var(--color-soft-green);">INTERACTIVE ARCHITECTURE FLOW</span>
               <div class="product-stage-tabs" role="tablist" aria-label="Architecture layer inspector">
                 <button type="button" class="stage-tab-btn is-active" role="tab" aria-selected="true" data-rnd-node="field">01 Field</button>
                 <button type="button" class="stage-tab-btn" role="tab" aria-selected="false" data-rnd-node="embedded">02 Embedded</button>
@@ -156,10 +164,10 @@ export function renderRndPage() {
             })}
           </div>
 
-          <div class="rnd-domain-grid" id="rnd-domains-title">
+          <div class="rnd-domain-matrix" id="rnd-domains-title">
             ${RND_DOMAINS.map(
               (domain) => `
-              <article class="rnd-domain-card" data-reveal>
+              <article class="rnd-domain-cell" data-reveal>
                 <div class="rnd-domain-head">
                   <span class="subsystem-code">${escapeHtml(domain.code)}</span>
                   ${renderStatusLabel(domain.statusKey, domain.statusLabel)}
@@ -204,32 +212,67 @@ export function mountRndPage() {
   const { signal } = abortController;
 
   const buttons = document.querySelectorAll('[data-rnd-node]');
+  const svgNodes = document.querySelectorAll('[data-svg-node]');
+  const svgLinks = document.querySelectorAll('[data-svg-link]');
   const badgeEl = document.getElementById('rnd-node-badge');
   const titleEl = document.getElementById('rnd-node-title');
   const descEl = document.getElementById('rnd-node-desc');
 
+  const nodeOrder = ['field', 'embedded', 'telemetry', 'software'];
+
+  const selectNode = (key) => {
+    const info = DIAGRAM_NODES[key];
+    if (!info) return;
+    const activeIdx = nodeOrder.indexOf(key);
+
+    buttons.forEach((b) => {
+      const active = b.getAttribute('data-rnd-node') === key;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+
+    svgNodes.forEach((node) => {
+      const active = node.getAttribute('data-svg-node') === key;
+      node.classList.toggle('is-active', active);
+      const rect = node.querySelector('rect');
+      if (rect) {
+        rect.setAttribute('stroke', active ? '#4CA83D' : '#2D4966');
+        rect.setAttribute('stroke-width', active ? '2' : '1.5');
+        rect.setAttribute('fill', active ? '#1D3854' : '#162B40');
+      }
+    });
+
+    svgLinks.forEach((link, idx) => {
+      const lit = idx < activeIdx;
+      link.setAttribute('stroke', lit ? '#A7D88E' : '#365A7D');
+      link.classList.toggle('is-lit', lit);
+    });
+
+    if (badgeEl) badgeEl.textContent = info.badge;
+    if (titleEl) titleEl.textContent = info.title;
+    if (descEl) descEl.textContent = info.description;
+  };
+
   buttons.forEach((btn) => {
-    btn.addEventListener(
-      'click',
-      () => {
-        const key = btn.getAttribute('data-rnd-node');
-        const info = DIAGRAM_NODES[key];
-        if (!info) return;
+    btn.addEventListener('click', () => selectNode(btn.getAttribute('data-rnd-node')), { signal });
+  });
 
-        buttons.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', String(active));
-        });
-
-        if (badgeEl) badgeEl.textContent = info.badge;
-        if (titleEl) titleEl.textContent = info.title;
-        if (descEl) descEl.textContent = info.description;
+  svgNodes.forEach((node) => {
+    const key = node.getAttribute('data-svg-node');
+    node.addEventListener('click', () => selectNode(key), { signal });
+    node.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectNode(key);
+        }
       },
       { signal }
     );
   });
 
+  selectNode('field');
   const scrollCleanup = initScrollReveals(document.getElementById('rnd-page-root'));
 
   return () => {

@@ -4,7 +4,13 @@
  */
 import { ICONS, getSasyaLogoSVG } from '../tokens.js';
 
-export function createMobileMenu({ navItems = [], currentPage = '' } = {}) {
+export function createMobileMenu({
+  navItems = [],
+  currentPage = '',
+  logoHref = '#/',
+  logoSrc = '',
+  logoAlt = 'Sasya Innovations',
+} = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'mobile-menu-overlay';
   overlay.id = 'mobile-menu-overlay';
@@ -20,12 +26,15 @@ export function createMobileMenu({ navItems = [], currentPage = '' } = {}) {
   ];
 
   const links = navItems.length > 0 ? navItems : defaultNav;
+  const logoMark = logoSrc
+    ? `<img src="${logoSrc}" alt="${logoAlt}" class="brand-logo-image" width="36" height="36" />`
+    : getSasyaLogoSVG(36);
 
   overlay.innerHTML = `
-    <div class="mobile-menu-panel" id="mobile-menu-panel" role="dialog" aria-label="Navigation menu">
+    <div class="mobile-menu-panel" id="mobile-menu-panel" role="dialog" aria-modal="true" aria-label="Navigation menu">
       <div class="mobile-menu-header">
-        <a href="#/" class="mobile-menu-logo" aria-label="Sasya Innovations Home">
-          ${getSasyaLogoSVG(36)}
+        <a href="${logoHref}" class="mobile-menu-logo" aria-label="Sasya Innovations Home">
+          ${logoMark}
           <span class="mobile-menu-brand"><span class="logo-green">Sasya</span> Innovations</span>
         </a>
         <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Close menu">
@@ -51,14 +60,20 @@ export function createMobileMenu({ navItems = [], currentPage = '' } = {}) {
   return overlay;
 }
 
+let activeMenuController = null;
+
 /**
- * Initialize mobile menu interactions
+ * Initialize mobile menu interactions cleanly with listener disposal
  */
 export function initMobileMenu() {
+  activeMenuController?.abort();
+  activeMenuController = new AbortController();
+  const { signal } = activeMenuController;
+
   const toggle = document.getElementById('mobile-menu-toggle');
   const overlay = document.getElementById('mobile-menu-overlay');
   const closeBtn = document.getElementById('mobile-menu-close');
-  if (!toggle || !overlay) return;
+  if (!toggle || !overlay) return () => {};
 
   function openMenu() {
     overlay.classList.add('open');
@@ -76,20 +91,25 @@ export function initMobileMenu() {
     toggle.focus();
   }
 
-  toggle.addEventListener('click', openMenu);
-  closeBtn?.addEventListener('click', closeMenu);
+  toggle.addEventListener('click', openMenu, { signal });
+  closeBtn?.addEventListener('click', closeMenu, { signal });
 
   overlay.querySelectorAll('.mobile-menu-link, .mobile-menu-logo').forEach((link) => {
-    link.addEventListener('click', closeMenu);
+    link.addEventListener('click', closeMenu, { signal });
   });
 
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) closeMenu();
-  });
+  }, { signal });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && overlay.classList.contains('open')) {
       closeMenu();
     }
-  });
+  }, { signal });
+
+  return () => {
+    activeMenuController?.abort();
+    document.body.style.overflow = '';
+  };
 }

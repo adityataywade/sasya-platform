@@ -4,6 +4,7 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/home.css';
 import './styles/products.css';
+import './styles/solar-planner.css';
 import './styles/company-pages.css';
 import './styles/contact.css';
 
@@ -163,12 +164,20 @@ function render() {
 
   if (section) {
     requestAnimationFrame(() => {
-      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetEl = document.getElementById(section);
+      targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   } else {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    if (hashNavigated) {
+      main.focus({ preventScroll: true });
+    }
   }
 }
 
-window.addEventListener('hashchange', render);
+let hashNavigated = false;
+window.addEventListener('hashchange', () => {
+  hashNavigated = true;
+  render();
+});
 render();

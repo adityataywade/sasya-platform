@@ -2,7 +2,7 @@
  * Sasya Innovations Public Site — Reusable Design System Component Builders
  * Reuses @sasya/shared-ui icons/badges where practical without duplicating portal logic.
  */
-import { createStatusBadge, ICONS } from '@sasya/shared-ui';
+import { createStatusBadge } from '@sasya/shared-ui';
 import {
   ENQUIRY_CATEGORIES,
   INSTALLATION_TYPES,
@@ -14,6 +14,14 @@ import {
  * Escapes HTML special characters for safe template interpolation.
  * @param {string} value
  */
+export function disposeVideoElement(videoEl) {
+  if (!videoEl) return;
+  videoEl.pause();
+  videoEl.innerHTML = '';
+  videoEl.removeAttribute('src');
+  videoEl.load();
+}
+
 export function escapeHtml(value = '') {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -105,85 +113,14 @@ export function renderStatusLabel(statusKey, customLabel, { dark = false } = {})
 }
 
 /**
- * Renders a feature card with shared SVG icon, index label, copy, and link.
+ * Releases video decoder buffers cleanly during route teardown.
  */
-export function renderFeatureCard({
-  iconKey = 'robot',
-  index = '',
-  title = '',
-  description = '',
-  linkLabel = '',
-  linkHref = '',
-} = {}) {
-  const iconSvg = ICONS[iconKey] || ICONS.robot;
-  return `
-    <article class="feature-card">
-      <div class="feature-card-top">
-        <div class="feature-icon" aria-hidden="true">${iconSvg}</div>
-        ${index ? `<span class="feature-index">${escapeHtml(index)}</span>` : ''}
-      </div>
-      <h3 class="heading-card">${escapeHtml(title)}</h3>
-      <p>${escapeHtml(description)}</p>
-      ${
-        linkLabel && linkHref
-          ? `<a class="text-link" href="${escapeHtml(linkHref)}">${escapeHtml(linkLabel)} <span aria-hidden="true">&rarr;</span></a>`
-          : ''
-      }
-    </article>
-  `;
-}
-
-/**
- * Renders a structured product card with status badge, key metrics, and CTA.
- */
-export function renderProductCard({
-  eyebrow = '',
-  name = '',
-  statusKey = 'pending',
-  statusLabel = 'In Development',
-  summary = '',
-  highlights = [],
-  ctaLabel = '',
-  ctaHref = '',
-  dark = false,
-} = {}) {
-  return `
-    <article class="product-card ${dark ? 'product-card--dark' : ''}">
-      <div class="product-card-header">
-        <div>
-          ${eyebrow ? renderEyebrow(eyebrow, { dark }) : ''}
-          <h3 class="product-card-title">${escapeHtml(name)}</h3>
-        </div>
-        ${renderStatusLabel(statusKey, statusLabel, { dark })}
-      </div>
-      <p class="product-card-summary">${escapeHtml(summary)}</p>
-      ${
-        highlights.length > 0
-          ? `<dl class="product-card-highlights">
-              ${highlights
-                .map(
-                  (item) => `
-                  <div class="product-card-metric">
-                    <dt>${escapeHtml(item.label)}</dt>
-                    <dd>${escapeHtml(item.value)}</dd>
-                  </div>`
-                )
-                .join('')}
-            </dl>`
-          : ''
-      }
-      ${
-        ctaLabel && ctaHref
-          ? `<div>${renderButton({
-              label: ctaLabel,
-              href: ctaHref,
-              variant: dark ? 'on-dark' : 'primary',
-              arrow: '↗',
-            })}</div>`
-          : ''
-      }
-    </article>
-  `;
+export function cleanupVideoElement(videoEl) {
+  if (!videoEl) return;
+  videoEl.pause();
+  videoEl.innerHTML = '';
+  videoEl.removeAttribute('src');
+  videoEl.load();
 }
 
 /**
@@ -203,15 +140,15 @@ export function renderSpecBlock({
       </div>
       <dl class="spec-list">
         ${items
-          .map(
-            (item) => `
+      .map(
+        (item) => `
             <div class="spec-item">
               <dt>${escapeHtml(item.label)}</dt>
               <dd class="tabular-nums">${escapeHtml(item.value)}</dd>
               ${item.note ? `<span class="spec-item-note">${escapeHtml(item.note)}</span>` : ''}
             </div>`
-          )
-          .join('')}
+      )
+      .join('')}
       </dl>
     </div>
   `;
@@ -287,9 +224,9 @@ export function renderEnquiryForm({
             aria-describedby="${escapeHtml(formId)}-category-err"
           >
             ${ENQUIRY_CATEGORIES.map(
-              (opt) =>
-                `<option value="${escapeHtml(opt)}" ${opt === defaultCategory ? 'selected' : ''}>${escapeHtml(opt)}</option>`
-            ).join('')}
+    (opt) =>
+      `<option value="${escapeHtml(opt)}" ${opt === defaultCategory ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+  ).join('')}
           </select>
           <span class="field-error" id="${escapeHtml(formId)}-category-err" hidden></span>
         </div>
@@ -306,9 +243,9 @@ export function renderEnquiryForm({
               <select id="${escapeHtml(formId)}-site-type" name="siteType">
                 <option value="">Select setting (optional)</option>
                 ${INSTALLATION_TYPES.map(
-                  (t) =>
-                    `<option value="${escapeHtml(t)}" ${t === defaultSiteType ? 'selected' : ''}>${escapeHtml(t)}</option>`
-                ).join('')}
+    (t) =>
+      `<option value="${escapeHtml(t)}" ${t === defaultSiteType ? 'selected' : ''}>${escapeHtml(t)}</option>`
+  ).join('')}
               </select>
             </div>
             <div class="field">
@@ -354,12 +291,12 @@ export function renderEnquiryForm({
 
       <div class="form-submit-row">
         ${renderButton({
-          label: submitLabel,
-          type: 'submit',
-          variant: 'primary',
-          arrow: '↗',
-          id: `${formId}-submit`,
-        })}
+    label: submitLabel,
+    type: 'submit',
+    variant: 'primary',
+    arrow: '↗',
+    id: `${formId}-submit`,
+  })}
         <span class="form-privacy-note">We collect only the details needed to respond to your enquiry.</span>
       </div>
 
@@ -373,7 +310,7 @@ export function renderEnquiryForm({
  * and honest delivery/fallback handling for an enquiry form.
  */
 export function bindEnquiryForm(form, recipientEmail, { endpointUrl = '' } = {}) {
-  if (!form) return () => {};
+  if (!form) return () => { };
 
   const formId = form.id || 'contact-form';
   const renderedAt = Date.now();
@@ -533,10 +470,9 @@ export function bindEnquiryForm(form, recipientEmail, { endpointUrl = '' } = {})
       statusEl.className = 'notice notice--error';
       statusEl.innerHTML = `
         <div><strong>Delivery failed:</strong> ${escapeHtml(result.message)}</div>
-        ${
-          result.mailtoHref
-            ? `<div class="notice-actions"><a class="btn btn-outline btn-sm" href="${escapeHtml(result.mailtoHref)}">Send directly via email ↗</a></div>`
-            : ''
+        ${result.mailtoHref
+          ? `<div class="notice-actions"><a class="btn btn-outline btn-sm" href="${escapeHtml(result.mailtoHref)}">Send directly via email ↗</a></div>`
+          : ''
         }
       `;
     },

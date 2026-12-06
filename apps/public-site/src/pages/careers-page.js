@@ -74,10 +74,10 @@ export function renderCareersPage() {
             })}
           </div>
 
-          <div class="careers-areas-grid" id="careers-areas-title">
+          <div class="careers-areas-matrix" id="careers-areas-title">
             ${CAREERS_INTEREST_AREAS.map(
               (area) => `
-              <article class="careers-area-card" data-reveal>
+              <article class="careers-area-cell" data-reveal>
                 <span>${escapeHtml(area.code)}</span>
                 <h3>${escapeHtml(area.title)}</h3>
                 <p>${escapeHtml(area.focus)}</p>
@@ -113,11 +113,13 @@ export function renderCareersPage() {
             <div class="form-grid">
               <div class="field">
                 <label for="eoi-name">Full name <span class="required-mark" aria-hidden="true">*</span></label>
-                <input id="eoi-name" name="name" type="text" autocomplete="name" maxlength="100" required />
+                <input id="eoi-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="eoi-name-err" />
+                <span class="field-error" id="eoi-name-err" hidden></span>
               </div>
               <div class="field">
                 <label for="eoi-email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
-                <input id="eoi-email" name="email" type="email" autocomplete="email" maxlength="160" required />
+                <input id="eoi-email" name="email" type="email" autocomplete="email" maxlength="160" required aria-describedby="eoi-email-err" />
+                <span class="field-error" id="eoi-email-err" hidden></span>
               </div>
               <div class="field">
                 <label for="eoi-area">Primary area of interest</label>
@@ -134,7 +136,8 @@ export function renderCareersPage() {
               </div>
               <div class="field full">
                 <label for="eoi-note">What would you like to work on with Sasya? <span class="required-mark" aria-hidden="true">*</span></label>
-                <textarea id="eoi-note" name="note" maxlength="2500" required></textarea>
+                <textarea id="eoi-note" name="note" maxlength="2500" required aria-describedby="eoi-note-err"></textarea>
+                <span class="field-error" id="eoi-note-err" hidden></span>
               </div>
             </div>
             <div>
@@ -171,22 +174,52 @@ export function mountCareersPage() {
   const statusEl = document.getElementById('eoi-status');
   const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
 
+  const fieldMap = {
+    name: document.getElementById('eoi-name'),
+    email: document.getElementById('eoi-email'),
+    message: document.getElementById('eoi-note'),
+  };
+
+  const errMap = {
+    name: document.getElementById('eoi-name-err'),
+    email: document.getElementById('eoi-email-err'),
+    message: document.getElementById('eoi-note-err'),
+  };
+
+  const clearFieldErrors = () => {
+    Object.keys(fieldMap).forEach((key) => {
+      const input = fieldMap[key];
+      const err = errMap[key];
+      if (input) {
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('is-invalid');
+      }
+      if (err) {
+        err.hidden = true;
+        err.textContent = '';
+      }
+    });
+  };
+
   form?.addEventListener(
     'submit',
     async (event) => {
       event.preventDefault();
       if (!statusEl || dispatcher.isInFlight()) return;
 
+      clearFieldErrors();
+      statusEl.hidden = true;
+
       const area = document.getElementById('eoi-area')?.value || '';
       const link = document.getElementById('eoi-link')?.value.trim() || '';
-      const rawNote = document.getElementById('eoi-note')?.value.trim() || '';
+      const rawNote = fieldMap.message?.value.trim() || '';
       const composedMessage = `Area of Interest: ${area}\nPortfolio/Link: ${link || 'Not provided'}\n\n${rawNote}`;
 
       const validation = validateAndSanitizeEnquiry(
         {
           honeypot: document.getElementById('eoi-website')?.value || '',
-          name: document.getElementById('eoi-name')?.value || '',
-          email: document.getElementById('eoi-email')?.value || '',
+          name: fieldMap.name?.value || '',
+          email: fieldMap.email?.value || '',
           category: 'Careers enquiries',
           message: rawNote.length >= 15 ? composedMessage : rawNote,
         },
@@ -194,14 +227,24 @@ export function mountCareersPage() {
       );
 
       if (!validation.valid) {
+        let firstInvalid = null;
+        ['name', 'email', 'message'].forEach((key) => {
+          if (validation.errors[key] && fieldMap[key]) {
+            if (!firstInvalid) firstInvalid = fieldMap[key];
+            fieldMap[key].setAttribute('aria-invalid', 'true');
+            fieldMap[key].classList.add('is-invalid');
+            if (errMap[key]) {
+              errMap[key].hidden = false;
+              errMap[key].textContent = validation.errors[key];
+            }
+          }
+        });
+        firstInvalid?.focus();
+
         statusEl.hidden = false;
         statusEl.className = 'notice notice--error';
         statusEl.textContent =
-          validation.errors.form ||
-          validation.errors.name ||
-          validation.errors.email ||
-          validation.errors.message ||
-          'Please check your details before submitting.';
+          validation.errors.form || 'Please review the highlighted fields before submitting.';
         return;
       }
 
@@ -228,8 +271,22 @@ export function mountCareersPage() {
           <div>${escapeHtml(result.message)}</div>
           <div class="notice-actions">
             <a class="btn btn-primary btn-sm" href="${escapeHtml(result.mailtoHref)}">Open prepared email ↗</a>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-eoi>Copy summary</button>
           </div>
         `;
+        const copyBtn = statusEl.querySelector('[data-copy-eoi]');
+        copyBtn?.addEventListener(
+          'click',
+          async () => {
+            try {
+              await navigator.clipboard.writeText(result.summaryText);
+              copyBtn.textContent = 'Copied';
+            } catch {
+              copyBtn.textContent = 'Copy unavailable';
+            }
+          },
+          { signal }
+        );
       } else if (result.status === 'duplicate') {
         statusEl.className = 'notice notice--warning';
         statusEl.textContent = result.message;

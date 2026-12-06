@@ -3,155 +3,166 @@ import {
   SCR_ALPHA_SUMMARY,
 } from '../data/site-config.js';
 import {
-  INTRO_PILLARS,
-  ENGINEERING_DISCIPLINES,
+  PROBLEM_LEDGER,
   WORKFLOW_STEPS,
   VALIDATED_ITEMS,
   PLANNED_ITEMS,
-  RND_TRACKS,
+  TECH_STACK_LAYERS,
   PHILOSOPHY_PILLARS,
 } from '../data/home-content.js';
+import { PRODUCT_VIEWER_PARTS } from '../data/product-scr-alpha.js';
 import {
   renderEyebrow,
   renderButton,
   renderSectionHeading,
   renderStatusLabel,
+  cleanupVideoElement,
   escapeHtml,
 } from '../components/ui.js';
 import { renderCinematicHero, mountCinematicHero } from '../components/hero-3d.js';
 import { initHomeScrollAnimations } from '../animations/home-scroll.js';
 
-function renderScrBlueprintSvg() {
+function renderBeforeAfterPvSvg(mode = 'soiled') {
+  const isSoiled = mode === 'soiled';
+  const cellFill = isSoiled ? '#1D3349' : '#0F2E49';
+  const glassTint = isSoiled ? 'rgba(194, 171, 130, 0.34)' : 'rgba(76, 168, 61, 0.06)';
   return `
-    <svg viewBox="0 0 680 390" fill="none" xmlns="http://www.w3.org/2000/svg" class="product-blueprint-svg" role="img" aria-label="SCR Alpha A1 concept engineering elevation diagram">
-      <defs>
-        <pattern id="bpGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(167,216,142,0.08)" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <rect width="680" height="390" rx="8" fill="#0D1A29"/>
-      <rect width="680" height="390" rx="8" fill="url(#bpGrid)"/>
-
-      <!-- Solar PV String Plane -->
-      <rect x="70" y="96" width="540" height="205" rx="4" fill="#13334F" stroke="#3E6182" stroke-width="2"/>
-      <line x1="178" y1="96" x2="178" y2="301" stroke="#2D4F70" stroke-width="1.5"/>
-      <line x1="286" y1="96" x2="286" y2="301" stroke="#2D4F70" stroke-width="1.5"/>
-      <line x1="394" y1="96" x2="394" y2="301" stroke="#2D4F70" stroke-width="1.5"/>
-      <line x1="502" y1="96" x2="502" y2="301" stroke="#2D4F70" stroke-width="1.5"/>
-
-      <!-- Cleaned vs Uncleaned Zone Indicator -->
-      <rect x="72" y="98" width="245" height="201" fill="rgba(76,168,61,0.10)"/>
-      <text x="90" y="122" fill="#A7D88E" font-family="JetBrains Mono, monospace" font-size="11">SWEPT ZONE</text>
-      <text x="488" y="122" fill="#B6C6D6" font-family="JetBrains Mono, monospace" font-size="11">SOILED PV</text>
-
-      <!-- Perimeter Guide Rails -->
-      <rect x="64" y="88" width="552" height="10" rx="2" fill="#9FB0C1"/>
-      <rect x="64" y="299" width="552" height="10" rx="2" fill="#9FB0C1"/>
-
-      <!-- SCR Alpha A1 Gantry Bridge -->
-      <rect x="304" y="74" width="76" height="248" rx="6" fill="#101F30" stroke="#C5D0DA" stroke-width="2"/>
-      <!-- Helical Brush Core -->
-      <rect x="294" y="106" width="16" height="184" rx="4" fill="#4CA83D"/>
-      <line x1="294" y1="126" x2="310" y2="142" stroke="#A7D88E" stroke-width="2"/>
-      <line x1="294" y1="166" x2="310" y2="182" stroke="#A7D88E" stroke-width="2"/>
-      <line x1="294" y1="206" x2="310" y2="222" stroke="#A7D88E" stroke-width="2"/>
-      <line x1="294" y1="246" x2="310" y2="262" stroke="#A7D88E" stroke-width="2"/>
-
-      <!-- Telemetry Enclosure -->
-      <rect x="314" y="114" width="56" height="66" rx="4" fill="#243D58" stroke="#A7D88E" stroke-width="1.5"/>
-      <rect x="326" y="126" width="32" height="5" rx="2" fill="#A7D88E"/>
-
-      <!-- Auxiliary PV Deck -->
-      <rect x="316" y="198" width="52" height="82" rx="3" fill="#163E5E" stroke="#9FB0C1" stroke-width="1.5"/>
-      <line x1="342" y1="198" x2="342" y2="280" stroke="#5A83A8" stroke-width="1"/>
-      <line x1="316" y1="239" x2="368" y2="239" stroke="#5A83A8" stroke-width="1"/>
-
-      <!-- Dual Edge Rollers -->
-      <circle cx="322" cy="88" r="10" fill="#1E2F40" stroke="#4CA83D" stroke-width="3"/>
-      <circle cx="362" cy="88" r="10" fill="#1E2F40" stroke="#4CA83D" stroke-width="3"/>
-      <circle cx="322" cy="308" r="10" fill="#1E2F40" stroke="#4CA83D" stroke-width="3"/>
-      <circle cx="362" cy="308" r="10" fill="#1E2F40" stroke="#4CA83D" stroke-width="3"/>
-
-      <!-- Callout Badges -->
-      <g font-family="JetBrains Mono, monospace" font-size="11">
-        <line x1="380" y1="145" x2="438" y2="145" stroke="#A7D88E" stroke-width="1" stroke-dasharray="3 3"/>
-        <circle cx="442" cy="145" r="11" fill="#243D58" stroke="#A7D88E" stroke-width="1.2"/>
-        <text x="436" y="149" fill="#FFFFFF">01</text>
-
-        <line x1="368" y1="238" x2="438" y2="238" stroke="#A7D88E" stroke-width="1" stroke-dasharray="3 3"/>
-        <circle cx="442" cy="238" r="11" fill="#243D58" stroke="#A7D88E" stroke-width="1.2"/>
-        <text x="436" y="242" fill="#FFFFFF">02</text>
-
-        <line x1="294" y1="195" x2="236" y2="195" stroke="#A7D88E" stroke-width="1" stroke-dasharray="3 3"/>
-        <circle cx="225" cy="195" r="11" fill="#243D58" stroke="#A7D88E" stroke-width="1.2"/>
-        <text x="219" y="199" fill="#FFFFFF">03</text>
-
-        <line x1="362" y1="318" x2="438" y2="338" stroke="#A7D88E" stroke-width="1" stroke-dasharray="3 3"/>
-        <circle cx="442" cy="338" r="11" fill="#243D58" stroke="#A7D88E" stroke-width="1.2"/>
-        <text x="436" y="342" fill="#FFFFFF">04</text>
-      </g>
+    <svg viewBox="0 0 600 340" fill="none" xmlns="http://www.w3.org/2000/svg" class="pv-compare-svg" aria-hidden="true">
+      <rect width="600" height="340" fill="#0A1522"/>
+      <!-- Aluminum Perimeter Frame -->
+      <rect x="24" y="24" width="552" height="292" rx="4" fill="${cellFill}" stroke="#9FB0C1" stroke-width="4"/>
+      <!-- Solar Cell Grid (6x4) -->
+      ${[0, 1, 2, 3, 4, 5]
+        .map((c) =>
+          [0, 1, 2, 3]
+            .map((r) => {
+              const x = 36 + c * 88;
+              const y = 36 + r * 68;
+              return `
+                <rect x="${x}" y="${y}" width="82" height="62" rx="2" fill="${isSoiled ? '#1A344D' : '#123A5C'}" stroke="${isSoiled ? 'rgba(165,186,204,0.22)' : 'rgba(167,216,142,0.34)'}" stroke-width="1"/>
+                <line x1="${x + 27}" y1="${y}" x2="${x + 27}" y2="${y + 62}" stroke="rgba(190,220,240,0.18)" stroke-width="1"/>
+                <line x1="${x + 55}" y1="${y}" x2="${x + 55}" y2="${y + 62}" stroke="rgba(190,220,240,0.18)" stroke-width="1"/>
+              `;
+            })
+            .join('')
+        )
+        .join('')}
+      <rect x="28" y="28" width="544" height="284" fill="${glassTint}"/>
+      ${
+        isSoiled
+          ? `<g fill="rgba(216, 192, 148, 0.28)">
+              <circle cx="96" cy="84" r="24"/>
+              <circle cx="218" cy="146" r="34"/>
+              <circle cx="384" cy="96" r="28"/>
+              <circle cx="472" cy="212" r="42"/>
+              <circle cx="164" cy="248" r="30"/>
+              <circle cx="310" cy="236" r="26"/>
+            </g>`
+          : `<path d="M40 50L560 50" stroke="rgba(167,216,142,0.25)" stroke-width="1"/>
+             <path d="M40 290L560 290" stroke="rgba(167,216,142,0.25)" stroke-width="1"/>`
+      }
     </svg>
   `;
 }
 
 export function renderHomePage() {
+  const defaultPart = PRODUCT_VIEWER_PARTS[0];
+
   return `
-    <!-- SECTION 1: CINEMATIC 3D HERO -->
+    <div class="home-webgl-host" id="home-webgl-host" aria-hidden="true"></div>
+
+    <!-- CHAPTER 1: CINEMATIC 3D HERO -->
     ${renderCinematicHero()}
 
     <div id="home-sections-root">
-      <!-- SECTION 2: INTRODUCTION -->
-      <section class="section section--white" aria-labelledby="home-intro-heading" data-reveal-group>
-        <div class="container">
-          <div class="home-intro-grid">
-            <div data-reveal>
-              ${renderEyebrow('01 / Sasya Innovations')}
-              <h2 class="heading-section home-intro-headline" id="home-intro-heading">
-                Technology designed for a cleaner energy future.
-              </h2>
-            </div>
-            <div class="home-intro-copy" data-reveal>
-              <p>
-                Sasya Innovations brings mechanical robotics, embedded electronics, renewable energy, and connected
-                software together to solve practical solar plant maintenance challenges.
-              </p>
-              <p>
-                From automated dry-sweep array robotics to real-time telemetry and fleet portals, our systems are
-                built to keep photovoltaic installations productive, inspectable, and reliable.
-              </p>
+      <!-- CHAPTER 2: THE SOILING PROBLEM & BEFORE/AFTER DRY-SWEEP COMPARISON -->
+      <section class="section section--cream" id="home-problem-section" aria-labelledby="home-problem-heading" data-reveal-group>
+        <div class="container problem-split-layout">
+          <div class="problem-visual-col" data-reveal>
+            ${renderEyebrow('01 / The Solar Maintenance Problem')}
+            <h2 class="heading-section" id="home-problem-heading" style="margin-top: var(--space-3);">
+              Dust degrades output. Water and crews don&rsquo;t scale.
+            </h2>
+
+            <div class="pv-compare-card" style="--wipe: 52%;">
+              <div class="pv-compare-bar">
+                <span class="tech-label" style="color: var(--color-soft-green);">Conceptual Surface Comparison</span>
+                <span class="tech-label" id="pv-compare-readout" style="color: var(--ink-on-dark-muted);">52% Swept</span>
+              </div>
+              <div class="pv-compare-stage" id="pv-compare-stage">
+                <div class="pv-compare-layer pv-compare-layer--soiled">
+                  ${renderBeforeAfterPvSvg('soiled')}
+                  <span class="pv-compare-tag pv-compare-tag--right">SOILED PV FILM</span>
+                </div>
+                <div class="pv-compare-layer pv-compare-layer--clean">
+                  ${renderBeforeAfterPvSvg('clean')}
+                  <span class="pv-compare-tag pv-compare-tag--left">DRY-SWEPT ARRAY</span>
+                </div>
+                <div class="pv-compare-divider" aria-hidden="true">
+                  <span class="pv-compare-knob">↔</span>
+                </div>
+                <input
+                  type="range"
+                  id="pv-compare-slider"
+                  class="pv-compare-range"
+                  min="10"
+                  max="90"
+                  value="52"
+                  aria-label="Compare soiled photovoltaic panel against dry-swept surface"
+                />
+              </div>
             </div>
           </div>
 
-          <div class="home-pillars-strip">
-            ${INTRO_PILLARS.map(
-              (item) => `
-              <div class="home-pillar-item" data-reveal>
-                <span class="home-pillar-code">${escapeHtml(item.code)}</span>
-                <strong>${escapeHtml(item.label)}</strong>
-                <span>${escapeHtml(item.detail)}</span>
-              </div>`
+          <div class="problem-ledger" data-reveal>
+            ${PROBLEM_LEDGER.map(
+              (row) => `
+              <article class="problem-ledger-row">
+                <span class="problem-ledger-code">${escapeHtml(row.code)}</span>
+                <h3>${escapeHtml(row.title)}</h3>
+                <p>${escapeHtml(row.detail)}</p>
+              </article>`
             ).join('')}
+            <div class="problem-ledger-foot">
+              <p class="text-muted">
+                Sasya Innovations unites mechanical robotics, embedded electronics, and connected telemetry to keep distributed arrays inspectable and productive.
+              </p>
+              ${renderButton({
+                label: 'Read engineering philosophy',
+                href: '#/about',
+                variant: 'outline',
+                size: 'sm',
+                arrow: '→',
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 3: FEATURED PRODUCT (SCR ALPHA A1) -->
-      <section class="section section--cream" aria-labelledby="home-product-heading" data-reveal-group>
-        <div class="container home-product-layout">
-          <div class="product-stage" data-reveal>
-            <div class="product-stage-bar">
-              <span class="tech-label" style="color: var(--color-soft-green);" id="stage-caption">
-                CONCEPT RENDER · CAD PENDING
-              </span>
+      <!-- CHAPTER 3: INTERACTIVE SCR ALPHA A1 HARDWARE CONSOLE (SHARED WEBGL CONTEXT) -->
+      <section class="section section--navy-cutout" id="home-showcase-section" aria-labelledby="home-product-heading">
+        <div class="container showcase-shell-wrap">
+          <div class="showcase-header-bar">
+            <div>
+              <div class="showcase-eyebrow-row">
+                ${renderEyebrow('02 / Flagship Platform', { dark: true })}
+                ${renderStatusLabel(SCR_ALPHA_SUMMARY.statusKey, 'R&D Validation · SCR-001', { dark: true })}
+              </div>
+              <h2 class="heading-section" id="home-product-heading" style="color: var(--color-white); margin-top: var(--space-3);">
+                SCR Alpha A1 Architecture
+              </h2>
+            </div>
+
+            <div class="showcase-mode-controls">
               <div class="product-stage-tabs" role="tablist" aria-label="Product visual mode">
                 <button
                   type="button"
                   class="stage-tab-btn is-active"
                   role="tab"
                   aria-selected="true"
-                  data-stage-tab="blueprint"
+                  data-stage-tab="3d"
                 >
-                  Concept Render
+                  Interactive 3D
                 </button>
                 <button
                   type="button"
@@ -160,23 +171,33 @@ export function renderHomePage() {
                   aria-selected="false"
                   data-stage-tab="video"
                 >
-                  Prototype Video
+                  Prototype Clip
                 </button>
               </div>
+              <button
+                type="button"
+                class="stage-tab-btn"
+                id="home-showcase-explode"
+                aria-pressed="false"
+              >
+                Explode Assembly
+              </button>
             </div>
+          </div>
 
-            <div class="product-stage-viewport">
-              <div class="product-blueprint-panel" id="stage-panel-blueprint" role="tabpanel">
-                ${renderScrBlueprintSvg()}
-                <div class="product-blueprint-legend">
-                  <span><b>01</b> Telemetry Box</span>
-                  <span><b>02</b> Auxiliary PV Deck</span>
-                  <span><b>03</b> Helical Brush</span>
-                  <span><b>04</b> Edge Rollers</span>
+          <div class="showcase-console-grid">
+            <div class="showcase-viewport-wrap">
+              <div class="showcase-stage-viewport" id="home-showcase-stage">
+                <div class="showcase-stage-hint tech-label" id="showcase-drag-hint">
+                  Drag to orbit · Select subsystem →
+                </div>
+                <div class="showcase-fallback" id="home-showcase-fallback" hidden>
+                  ${renderBeforeAfterPvSvg('clean')}
+                  <span class="tech-label">Interactive 3D unavailable — switch to Prototype Clip or visit Products</span>
                 </div>
               </div>
 
-              <div class="product-video-panel" id="stage-panel-video" role="tabpanel" hidden>
+              <div class="showcase-video-panel" id="stage-panel-video" hidden>
                 <video
                   id="home-prototype-video"
                   class="product-stage-video"
@@ -192,119 +213,108 @@ export function renderHomePage() {
                 </video>
               </div>
             </div>
-          </div>
 
-          <div class="home-product-details" data-reveal>
-            <div class="home-product-header">
-              ${renderEyebrow('02 / Featured Product')}
-              ${renderStatusLabel(SCR_ALPHA_SUMMARY.statusKey, 'R&D Validation · SCR-001')}
-            </div>
-            <h2 class="heading-section" id="home-product-heading">SCR Alpha A1</h2>
-            <p class="text-lead">
-              ${escapeHtml(SCR_ALPHA_SUMMARY.summary)} Built around a lightweight gantry frame and waterless rotary
-              sweep architecture, the platform is currently undergoing engineering validation before commercial release.
-            </p>
-            <dl class="home-product-specs">
-              ${SCR_ALPHA_SUMMARY.highlights
-                .map(
-                  (item) => `
-                  <div>
-                    <dt>${escapeHtml(item.label)}</dt>
-                    <dd>${escapeHtml(item.value)}</dd>
-                  </div>`
-                )
-                .join('')}
-            </dl>
-            <div class="actions" style="margin-top: var(--space-2);">
-              ${renderButton({
-                label: 'Explore SCR Alpha A1',
-                href: '#/products',
-                variant: 'primary',
-                arrow: '↗',
-              })}
-              ${renderButton({
-                label: 'Estimate project fit',
-                href: '#/products?section=estimate',
-                variant: 'outline',
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
+            <aside class="showcase-controls-rail" aria-label="SCR Alpha A1 subsystems">
+              <div class="showcase-part-tabs" role="tablist" aria-label="Select subsystem">
+                ${PRODUCT_VIEWER_PARTS.map(
+                  (part, idx) => `
+                  <button
+                    type="button"
+                    class="showcase-part-btn ${idx === 0 ? 'is-active' : ''}"
+                    role="tab"
+                    aria-selected="${idx === 0 ? 'true' : 'false'}"
+                    data-showcase-part="${escapeHtml(part.id)}"
+                  >
+                    <span class="showcase-part-index">0${idx + 1}</span>
+                    <span>${escapeHtml(part.label)}</span>
+                  </button>`
+                ).join('')}
+              </div>
 
-      <!-- SECTION 4: OUR ENGINEERING APPROACH -->
-      <section class="section section--navy" aria-labelledby="home-engineering-heading" data-reveal-group>
-        <div class="container">
-          <div data-reveal>
-            ${renderSectionHeading({
-              eyebrow: '03 / Engineering Approach',
-              title: 'Four disciplines. One connected machine.',
-              intro:
-                'Autonomous solar maintenance succeeds only when structural mechanics, embedded control, motion logic, and cloud telemetry are engineered together.',
-              dark: true,
-              actionHtml: renderButton({
-                label: 'Explore R&D Lab',
-                href: '#/rnd',
-                variant: 'on-dark',
-                arrow: '↗',
-              }),
-            })}
-          </div>
+              <div class="showcase-part-readout" aria-live="polite">
+                <span class="tech-label" id="home-part-badge" style="color: var(--color-soft-green);">
+                  ${escapeHtml(defaultPart.badge)}
+                </span>
+                <h3 id="home-part-title">${escapeHtml(defaultPart.title)}</h3>
+                <p id="home-part-desc">${escapeHtml(defaultPart.description)}</p>
+              </div>
 
-          <div class="engineering-matrix">
-            ${ENGINEERING_DISCIPLINES.map(
-              (item) => `
-              <article class="engineering-cell" data-reveal>
-                <span class="engineering-cell-code">${escapeHtml(item.code)}</span>
-                <h3>${escapeHtml(item.title)}</h3>
-                <p>${escapeHtml(item.summary)}</p>
-                <div class="engineering-cell-focus">Focus: ${escapeHtml(item.focus)}</div>
-              </article>`
-            ).join('')}
+              <dl class="showcase-spec-strip">
+                ${SCR_ALPHA_SUMMARY.highlights
+                  .map(
+                    (item) => `
+                    <div>
+                      <dt>${escapeHtml(item.label)}</dt>
+                      <dd>${escapeHtml(item.value)}</dd>
+                    </div>`
+                  )
+                  .join('')}
+              </dl>
+
+              <div class="actions" style="margin-top: var(--space-2);">
+                ${renderButton({
+                  label: 'Full 3D Inspector',
+                  href: '#/products',
+                  variant: 'primary',
+                  arrow: '↗',
+                })}
+                ${renderButton({
+                  label: 'Site Planner',
+                  href: '#/products?section=product-enquiry',
+                  variant: 'on-dark',
+                })}
+              </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 5: HOW THE CONCEPT WORKS -->
-      <section class="section section--white" aria-labelledby="home-workflow-heading" data-reveal-group>
+      <!-- CHAPTER 4: HOW THE DRY-SWEEP CYCLE WORKS & ENGINEERING HONESTY -->
+      <section class="section section--white" id="home-cycle-section" aria-labelledby="home-workflow-heading" data-reveal-group>
         <div class="container">
           <div data-reveal>
             ${renderSectionHeading({
-              eyebrow: '04 / Concept Workflow',
-              title: 'How the solar-care cycle works.',
+              eyebrow: '03 / Operating Sequence',
+              title: 'How the dry-sweep cycle works.',
               intro:
-                'A transparent view of the proposed operating sequence—explicitly separating field-tested prototype behavior from upcoming engineering milestones.',
+                'Every stage explicitly separates physical SCR-001 prototype behavior from active R&D integration.',
             })}
           </div>
 
-          <div class="workflow-timeline">
-            ${WORKFLOW_STEPS.map(
-              (item) => `
-              <article class="workflow-step" data-reveal>
-                <div class="workflow-step-top">
-                  <span class="workflow-num">${escapeHtml(item.step)}</span>
-                  ${renderStatusLabel(
-                    item.status.includes('Tested') || item.status.includes('Validated') ? 'online' : 'pending',
-                    item.status
-                  )}
-                </div>
-                <h3>${escapeHtml(item.phase)}</h3>
-                <p>${escapeHtml(item.detail)}</p>
-              </article>`
-            ).join('')}
+          <div class="cycle-rail-wrap">
+            <div class="cycle-rail-track" aria-hidden="true">
+              <div class="cycle-rail-progress" id="cycle-progress-line"></div>
+            </div>
+
+            <div class="workflow-timeline">
+              ${WORKFLOW_STEPS.map(
+                (item) => `
+                <article class="workflow-step" data-reveal>
+                  <div class="workflow-step-top">
+                    <span class="workflow-num">${escapeHtml(item.step)}</span>
+                    ${renderStatusLabel(
+                      item.status.includes('Tested') || item.status.includes('Validated') ? 'online' : 'pending',
+                      item.status
+                    )}
+                  </div>
+                  <h3>${escapeHtml(item.phase)}</h3>
+                  <p>${escapeHtml(item.detail)}</p>
+                </article>`
+              ).join('')}
+            </div>
           </div>
 
           <div class="maturity-comparison" data-reveal>
             <div class="maturity-panel maturity-panel--validated">
-              ${renderEyebrow('Validated & Observable Today')}
-              <h3>Proven in prototype &amp; platform builds</h3>
+              ${renderEyebrow('Proven in Prototype & Platform Builds')}
+              <h3>Observable Today</h3>
               <ul class="maturity-list">
                 ${VALIDATED_ITEMS.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
               </ul>
             </div>
             <div class="maturity-panel maturity-panel--planned">
-              ${renderEyebrow('Planned & Active R&D')}
-              <h3>Under engineering development</h3>
+              ${renderEyebrow('Active R&D Milestones')}
+              <h3>Under Engineering Development</h3>
               <ul class="maturity-list">
                 ${PLANNED_ITEMS.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
               </ul>
@@ -313,33 +323,55 @@ export function renderHomePage() {
         </div>
       </section>
 
-      <!-- SECTION 6: RESEARCH & DEVELOPMENT -->
-      <section class="section section--cream" aria-labelledby="home-rnd-heading" data-reveal-group>
-        <div class="container rnd-showcase-layout">
-          <div data-reveal>
-            ${renderEyebrow('05 / Research & Development')}
-            <h2 class="heading-section" id="home-rnd-heading" style="margin-top: var(--space-3);">
-              Built in the lab. Proven in the field.
+      <!-- CHAPTER 5: FULL-STACK TECHNOLOGY & COMPANY PHILOSOPHY -->
+      <section class="section section--navy" id="home-tech-section" aria-labelledby="home-philosophy-heading" data-reveal-group>
+        <div class="container tech-philosophy-grid">
+          <div class="philosophy-col" data-reveal>
+            <div class="proof-number">01</div>
+            ${renderEyebrow('04 / Philosophy & Stack', { dark: true })}
+            <h2 class="heading-section" id="home-philosophy-heading" style="color: var(--color-white); margin-top: var(--space-3);">
+              Build carefully. Test relentlessly. Share honestly.
             </h2>
             <p class="text-lead" style="margin-top: var(--space-4);">
-              Our R&amp;D program pairs embedded microcontroller validation with strict telemetry contracts and
-              digital-twin simulation so software and hardware evolve in lockstep.
+              Solar robotics earns long-term trust when mechanical simplicity, embedded safety, and cloud telemetry are engineered together without exaggerated claims.
             </p>
+
+            <div class="philosophy-compact-list">
+              ${PHILOSOPHY_PILLARS.map(
+                (pillar) => `
+                <div class="philosophy-compact-item">
+                  <span>${escapeHtml(pillar.number)}</span>
+                  <div>
+                    <strong>${escapeHtml(pillar.title)}</strong>
+                    <p>${escapeHtml(pillar.body)}</p>
+                  </div>
+                </div>`
+              ).join('')}
+            </div>
+
             <div class="actions">
               ${renderButton({
-                label: 'Read R&D Architecture',
+                label: 'Explore R&D Lab',
                 href: '#/rnd',
                 variant: 'primary',
                 arrow: '↗',
               })}
+              ${renderButton({
+                label: 'About Sasya',
+                href: '#/about',
+                variant: 'on-dark',
+              })}
             </div>
           </div>
 
-          <div class="rnd-tracks-ledger" data-reveal>
-            ${RND_TRACKS.map(
+          <div class="tech-stack-blueprint" aria-label="Four-layer Sasya engineering architecture">
+            ${TECH_STACK_LAYERS.map(
               (item) => `
-              <article class="rnd-track-row">
-                <span class="rnd-track-meta">${escapeHtml(item.track)}</span>
+              <article class="stack-layer-row">
+                <div class="stack-layer-head">
+                  <span class="rnd-track-meta">${escapeHtml(item.layer)}</span>
+                  ${renderStatusLabel(item.statusKey, item.status, { dark: true })}
+                </div>
                 <h3>${escapeHtml(item.title)}</h3>
                 <p>${escapeHtml(item.detail)}</p>
               </article>`
@@ -348,60 +380,23 @@ export function renderHomePage() {
         </div>
       </section>
 
-      <!-- SECTION 7: OUR PHILOSOPHY -->
-      <section class="section section--navy" aria-labelledby="home-philosophy-heading" data-reveal-group>
-        <div class="container">
-          <div class="philosophy-header" data-reveal>
-            <div class="proof-number">01</div>
-            <div class="philosophy-statement">
-              ${renderEyebrow('06 / Our Philosophy', { dark: true })}
-              <h2 id="home-philosophy-heading">Build carefully. Test relentlessly. Share honestly.</h2>
-              <p>
-                Industrial robotics earns trust when engineering claims match field reality. Every iteration at Sasya
-                is guided by measurable safety, durability, and openness about what remains in testing.
-              </p>
-              <div class="actions">
-                ${renderButton({
-                  label: 'About Sasya Innovations',
-                  href: '#/about',
-                  variant: 'on-dark',
-                  arrow: '↗',
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div class="philosophy-pillars">
-            ${PHILOSOPHY_PILLARS.map(
-              (pillar) => `
-              <article class="philosophy-pillar" data-reveal>
-                <span>${escapeHtml(pillar.number)}</span>
-                <h3>${escapeHtml(pillar.title)}</h3>
-                <p>${escapeHtml(pillar.body)}</p>
-              </article>`
-            ).join('')}
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 8: FINAL CTA -->
-      <section class="section section--white" aria-labelledby="home-cta-heading" data-reveal-single>
+      <!-- CHAPTER 6: COLLABORATION & NEXT STEP CTA -->
+      <section class="section section--cream" id="home-cta-section" aria-labelledby="home-cta-heading" data-reveal-single>
         <div class="container">
           <div class="final-cta-box">
             <div class="final-cta-copy">
-              ${renderEyebrow('07 / Next Step')}
+              ${renderEyebrow('05 / Connect & Collaborate')}
               <h2 class="heading-section" id="home-cta-heading">
                 Explore SCR Alpha A1 or start an engineering conversation.
               </h2>
               <p>
-                Whether you operate solar installations, build clean-energy infrastructure, or want to collaborate on
-                R&amp;D, we welcome thoughtful discussions.
+                Whether you operate solar arrays, develop clean-energy infrastructure, or want to collaborate on robotics and telemetry R&amp;D, connect directly with our engineering team.
               </p>
             </div>
             <div class="final-cta-actions">
               <div class="final-cta-buttons">
                 ${renderButton({
-                  label: 'Explore SCR Alpha A1',
+                  label: 'Inspect SCR Alpha A1',
                   href: '#/products',
                   variant: 'primary',
                   size: 'lg',
@@ -426,64 +421,180 @@ export function renderHomePage() {
 }
 
 /**
- * Mounts Home page interactive systems (3D Hero, Product Stage tab toggle, GSAP ScrollTrigger)
- * and returns a single cleanup handle for hash navigation.
+ * Mounts Home page interactive systems:
+ * - Single shared WebGL manager hosting both 'hero' and 'showcase' views
+ * - Interactive Soiled vs. Dry-Swept comparison slider
+ * - Subsystem camera focus, Explode Assembly toggle, and Prototype Video toggle
+ * - GSAP + ScrollTrigger desktop storytelling
  */
 export function mountHomePage() {
-  const heroCleanup = mountCinematicHero();
+  const canvasHost = document.getElementById('home-webgl-host');
   const sectionsRoot = document.getElementById('home-sections-root');
+  const showcaseSection = document.getElementById('home-showcase-section');
+  const showcaseStage = document.getElementById('home-showcase-stage');
+  const showcaseFallback = document.getElementById('home-showcase-fallback');
   const scrollCleanup = initHomeScrollAnimations(sectionsRoot);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const pageController = new AbortController();
+  const { signal } = pageController;
 
-  // Interactive Concept Render <-> Prototype Video switcher (Section 3)
+  // Before / After PV Comparison Slider (Chapter 2)
+  const compareCard = document.querySelector('.pv-compare-card');
+  const compareSlider = document.getElementById('pv-compare-slider');
+  const compareReadout = document.getElementById('pv-compare-readout');
+  compareSlider?.addEventListener(
+    'input',
+    () => {
+      const pct = Number(compareSlider.value);
+      compareCard?.style.setProperty('--wipe', `${pct}%`);
+      if (compareReadout) compareReadout.textContent = `${pct}% Swept`;
+    },
+    { signal }
+  );
+
+  let webglManager = null;
+  let showcaseHandle = null;
+  let unregisterShowcase = null;
+  let disposed = false;
+
+  const showShowcaseFallback = () => {
+    showcaseSection?.classList.remove('is-webgl-ready');
+    if (showcaseFallback) showcaseFallback.hidden = false;
+  };
+
+  const webglManagerPromise = (async () => {
+    try {
+      const { createHomeWebGLManager } = await import('../three/home-webgl-manager.js');
+      if (disposed || !canvasHost) return null;
+
+      webglManager = createHomeWebGLManager(canvasHost, {
+        reducedMotion,
+        onError: () => {
+          const heroEl = document.getElementById('hero-cinematic');
+          heroEl?.classList.remove('is-webgl-ready');
+          heroEl?.classList.add('is-webgl-fallback');
+          const loaderEl = document.getElementById('hero-3d-loader');
+          if (loaderEl) loaderEl.hidden = true;
+          document.getElementById('hero-3d-fallback')?.removeAttribute('hidden');
+          showShowcaseFallback();
+        },
+      });
+      if (disposed) {
+        webglManager?.destroy();
+        webglManager = null;
+      }
+      return webglManager;
+    } catch {
+      showShowcaseFallback();
+      return null;
+    }
+  })();
+
+  const heroCleanup = mountCinematicHero({ webglManagerPromise });
+
+  // Mount second 3D view ('showcase') lazily into the same WebGL manager
+  (async () => {
+    const manager = await webglManagerPromise;
+    if (disposed || !manager || !showcaseStage) {
+      if (!disposed) showShowcaseFallback();
+      return;
+    }
+    try {
+      const { createHomeShowcaseSceneSetup } = await import('../three/home-showcase-scene.js');
+      if (disposed) return;
+      showcaseHandle = createHomeShowcaseSceneSetup(showcaseStage, {
+        sharedEnv: manager.sharedEnv,
+        reducedMotion,
+      });
+      unregisterShowcase = manager.registerView('showcase', showcaseHandle);
+      showcaseSection?.classList.add('is-webgl-ready');
+      if (showcaseFallback) showcaseFallback.hidden = true;
+      manager.requestRender();
+    } catch {
+      showShowcaseFallback();
+    }
+  })();
+
+  // Interactive 3D <-> Prototype Video Mode + Explode + Subsystem Focus (Chapter 3)
   const stageTabs = document.querySelectorAll('[data-stage-tab]');
-  const blueprintPanel = document.getElementById('stage-panel-blueprint');
   const videoPanel = document.getElementById('stage-panel-video');
-  const captionEl = document.getElementById('stage-caption');
   const videoEl = document.getElementById('home-prototype-video');
+  const explodeBtn = document.getElementById('home-showcase-explode');
+  const partBtns = document.querySelectorAll('[data-showcase-part]');
+  const partBadge = document.getElementById('home-part-badge');
+  const partTitle = document.getElementById('home-part-title');
+  const partDesc = document.getElementById('home-part-desc');
+  let isExploded = false;
 
-  const stageController = new AbortController();
   stageTabs.forEach((btn) => {
     btn.addEventListener(
       'click',
       () => {
-        const mode = btn.getAttribute('data-stage-tab');
-        const showVideo = mode === 'video';
-
+        const showVideo = btn.getAttribute('data-stage-tab') === 'video';
         stageTabs.forEach((tab) => {
           const active = tab === btn;
           tab.classList.toggle('is-active', active);
           tab.setAttribute('aria-selected', String(active));
         });
 
-        if (blueprintPanel) blueprintPanel.hidden = showVideo;
+        showcaseSection?.classList.toggle('is-video-active', showVideo);
         if (videoPanel) videoPanel.hidden = !showVideo;
-        if (captionEl) {
-          captionEl.textContent = showVideo
-            ? 'FIELD PROTOTYPE CLIP · SCR-001'
-            : 'CONCEPT RENDER · CAD PENDING';
-        }
+        if (explodeBtn) explodeBtn.disabled = showVideo;
 
         if (videoEl) {
-          if (showVideo) {
-            videoEl.play().catch(() => {});
-          } else {
-            videoEl.pause();
-          }
+          if (showVideo) videoEl.play().catch(() => {});
+          else videoEl.pause();
         }
       },
-      { signal: stageController.signal }
+      { signal }
+    );
+  });
+
+  explodeBtn?.addEventListener(
+    'click',
+    () => {
+      isExploded = !isExploded;
+      explodeBtn.setAttribute('aria-pressed', String(isExploded));
+      explodeBtn.classList.toggle('is-active', isExploded);
+      explodeBtn.textContent = isExploded ? 'Assemble View' : 'Explode Assembly';
+      showcaseHandle?.setExploded(isExploded);
+      webglManager?.requestRender();
+    },
+    { signal }
+  );
+
+  partBtns.forEach((btn) => {
+    btn.addEventListener(
+      'click',
+      () => {
+        const partId = btn.getAttribute('data-showcase-part');
+        const part = PRODUCT_VIEWER_PARTS.find((p) => p.id === partId);
+        if (!part) return;
+
+        partBtns.forEach((item) => {
+          const active = item === btn;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-selected', String(active));
+        });
+
+        if (partBadge) partBadge.textContent = part.badge;
+        if (partTitle) partTitle.textContent = part.title;
+        if (partDesc) partDesc.textContent = part.description;
+
+        showcaseHandle?.setPartFocus(part);
+        webglManager?.requestRender();
+      },
+      { signal }
     );
   });
 
   return () => {
-    stageController.abort();
-    if (videoEl) {
-      videoEl.pause();
-      videoEl.innerHTML = '';
-      videoEl.removeAttribute('src');
-      videoEl.load();
-    }
+    disposed = true;
+    pageController.abort();
+    cleanupVideoElement(videoEl);
     scrollCleanup();
+    unregisterShowcase?.();
     heroCleanup();
+    webglManager?.destroy();
   };
 }

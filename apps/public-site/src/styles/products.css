@@ -13,7 +13,7 @@
 
 .product-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: clamp(var(--space-6), 5vw, var(--space-9));
   align-items: center;
 }
@@ -37,10 +37,10 @@
   color: var(--ink-on-dark-muted);
 }
 
-.product-hero-visual {
+.product-hero-matrix {
   border: 1px solid var(--border-dark);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-steel);
+  border-radius: var(--radius-md);
+  background-color: var(--color-navy-deep);
   overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
@@ -51,20 +51,44 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-5);
-  background-color: rgba(16, 31, 48, 0.72);
+  background-color: var(--color-steel);
   border-bottom: 1px solid var(--border-dark);
 }
 
-.product-hero-visual-body {
-  padding: var(--space-5);
-  display: grid;
-  gap: var(--space-4);
-  background-color: #0d1a29;
+.product-hero-spec-list {
+  margin: 0;
 }
 
-.product-hero-svg {
-  width: 100%;
-  height: auto;
+.product-hero-spec-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.product-hero-spec-row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-on-dark-muted);
+}
+
+.product-hero-spec-row dt span {
+  color: var(--color-soft-green);
+}
+
+.product-hero-spec-row dd {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--color-white);
 }
 
 .product-hero-visual-foot {
@@ -73,9 +97,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--ink-on-dark-muted);
+  color: var(--color-soft-green);
 }
 
 /* ── Section 2: Interactive 3D Viewer ──────────────────────────────────────── */
@@ -91,17 +116,17 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border-dark);
-  border-radius: var(--radius-lg);
-  background-color: #0d1a29;
+  border-radius: var(--radius-md);
+  background-color: var(--color-navy-deep);
   overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
 
 .viewer-viewport {
   position: relative;
-  min-height: 440px;
-  height: clamp(380px, 52vh, 540px);
-  background-color: #0d1a29;
+  min-height: 450px;
+  height: clamp(390px, 54vh, 560px);
+  background-color: var(--color-navy-deep);
 }
 
 .product-viewer-canvas {
@@ -122,7 +147,7 @@
   z-index: 2;
   display: grid;
   place-items: center;
-  background-color: rgba(13, 26, 41, 0.92);
+  background-color: rgba(10, 21, 34, 0.92);
   color: var(--color-soft-green);
 }
 
@@ -146,13 +171,19 @@
   padding: var(--space-5);
   display: grid;
   place-items: center;
-  background-color: #0d1a29;
+  background-color: var(--color-navy-deep);
   color: var(--ink-on-dark-muted);
   text-align: center;
 }
 
 .viewer-fallback[hidden] {
   display: none;
+}
+
+.product-hero-svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
 }
 
 .viewer-toolbar {
@@ -208,7 +239,7 @@
   gap: var(--space-4);
   padding: var(--space-5);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background-color: var(--color-cream-subtle);
 }
 
@@ -249,8 +280,9 @@
 .viewer-part-detail {
   margin-top: auto;
   padding: var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-light);
+  border-left: 3px solid var(--color-green);
   background-color: var(--color-white);
   display: grid;
   gap: var(--space-2);
@@ -266,31 +298,37 @@
   color: var(--ink-secondary);
 }
 
-/* ── Section 3: Product Components ─────────────────────────────────────────── */
+/* ── Section 3: Architectural Subsystem Matrix ─────────────────────────────── */
 
-.subsystem-grid {
+.subsystem-matrix {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  overflow: hidden;
 }
 
-.subsystem-card {
+.subsystem-cell {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-white);
-  transition: transform var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard);
+  padding: var(--space-6);
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.subsystem-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-steel);
-  box-shadow: var(--shadow-sm);
+.subsystem-cell:hover {
+  background-color: var(--color-cream-subtle);
+}
+
+.subsystem-cell:nth-child(3n) {
+  border-right: 0;
+}
+
+.subsystem-cell:nth-last-child(-n + 3) {
+  border-bottom: 0;
 }
 
 .subsystem-card-top {
@@ -306,7 +344,7 @@
   color: var(--ink-muted);
 }
 
-.subsystem-card p {
+.subsystem-cell p {
   color: var(--ink-secondary);
   font-size: 0.94rem;
 }
@@ -321,18 +359,14 @@
 }
 
 .workflow-steps-stack {
-  display: grid;
-  gap: var(--space-3);
+  border-top: 1px solid var(--border-light);
 }
 
 .workflow-step-card {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--border-light);
-  border-left: 3px solid var(--color-steel);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-cream-subtle);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .workflow-step-card-head {
@@ -354,8 +388,8 @@
 }
 
 .prototype-media-card {
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--color-navy);
   color: var(--ink-on-dark);
@@ -385,55 +419,70 @@
   font-size: 0.84rem;
 }
 
-/* ── Section 5: Product Benefits ───────────────────────────────────────────── */
+/* ── Section 5: Design Intent Matrix ───────────────────────────────────────── */
 
-.benefits-grid {
+.benefits-matrix {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: rgba(36, 61, 88, 0.28);
 }
 
-.benefit-item {
+.benefit-cell {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-6);
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-steel);
+  border-right: 1px solid var(--border-dark);
+  border-bottom: 1px solid var(--border-dark);
 }
 
-.benefit-item span {
+.benefit-cell:nth-child(2n) {
+  border-right: 0;
+}
+
+.benefit-cell:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.benefit-cell span {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--color-soft-green);
 }
 
-.benefit-item h3 {
-  font-size: 1.2rem;
+.benefit-cell h3 {
+  font-size: 1.18rem;
   font-weight: 600;
   color: var(--color-white);
 }
 
-.benefit-item p {
+.benefit-cell p {
   color: var(--ink-on-dark-muted);
 }
 
-/* ── Section 6: Engineering & Validation Pipeline ──────────────────────────── */
+/* ── Section 6: Validation Pipeline Rail ───────────────────────────────────── */
 
-.validation-pipeline {
+.validation-rail {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  overflow: hidden;
 }
 
-.validation-stage {
+.validation-gate {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  background-color: var(--color-white);
+  border-right: 1px solid var(--border-light);
+}
+
+.validation-gate:last-child {
+  border-right: 0;
 }
 
 .validation-stage-num {
@@ -442,12 +491,12 @@
   color: var(--color-green-accessible);
 }
 
-.validation-stage h3 {
-  font-size: 1.05rem;
+.validation-gate h3 {
+  font-size: 1.02rem;
   font-weight: 600;
 }
 
-.validation-stage p {
+.validation-gate p {
   font-size: 0.88rem;
   color: var(--ink-secondary);
 }
@@ -471,9 +520,9 @@
 .enquiry-panel {
   background-color: var(--color-white);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: var(--space-6);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .enquiry-panel-header {
@@ -504,12 +553,36 @@
     grid-template-columns: 1fr;
   }
 
-  .validation-pipeline {
+  .validation-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .subsystem-grid {
+  .validation-gate {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .validation-gate:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .subsystem-matrix {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .subsystem-cell:nth-child(3n) {
+    border-right: 1px solid var(--border-light);
+  }
+
+  .subsystem-cell:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .subsystem-cell:nth-last-child(-n + 3) {
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .subsystem-cell:nth-last-child(-n + 2) {
+    border-bottom: 0;
   }
 }
 
@@ -519,10 +592,26 @@
     height: 340px;
   }
 
-  .subsystem-grid,
-  .benefits-grid,
-  .validation-pipeline {
+  .subsystem-matrix,
+  .benefits-matrix,
+  .validation-rail {
     grid-template-columns: 1fr;
   }
-}
 
+  .subsystem-cell,
+  .benefit-cell,
+  .validation-gate {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .benefit-cell {
+    border-bottom-color: var(--border-dark);
+  }
+
+  .subsystem-cell:last-child,
+  .benefit-cell:last-child,
+  .validation-gate:last-child {
+    border-bottom: 0;
+  }
+}

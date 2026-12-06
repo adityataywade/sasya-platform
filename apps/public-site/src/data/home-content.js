@@ -1,74 +1,57 @@
 /**
  * Sasya Innovations — Homepage Structured Content
- * Separates validated R&D milestones from planned functionality honestly.
+ * Concise industrial copy explicitly separating validated milestones from active R&D.
  */
 
-export const INTRO_PILLARS = [
-  { code: '01', label: 'Robotics', detail: 'Autonomous array-surface mechanics' },
-  { code: '02', label: 'Embedded Systems', detail: 'ESP8266 & ESP32-S3 field control' },
-  { code: '03', label: 'Renewable Energy', detail: 'Dry-sweep photovoltaic maintenance' },
-  { code: '04', label: 'Connected Software', detail: 'Telemetry contracts & digital twins' },
-];
-
-export const ENGINEERING_DISCIPLINES = [
+export const PROBLEM_LEDGER = [
   {
-    code: 'MECH-01',
-    title: 'Mechanical Engineering',
-    summary:
-      'Lightweight extruded 6063 aluminum gantry framing and dual edge polyurethane rollers distribute load along module perimeter frames rather than solar glass.',
-    focus: 'Waterless helical dry-sweep brush geometry',
+    code: '01 / SOILING LOSS',
+    title: 'Dust cuts array yield between manual washes',
+    detail:
+      'Fine particulate build-up scatters incoming irradiance across photovoltaic glass long before scheduled maintenance crews arrive.',
   },
   {
-    code: 'EMB-02',
-    title: 'Embedded Electronics',
-    summary:
-      'Built around low-power microcontroller architectures (ESP8266 prototype evolving toward ESP32-S3) paired with ultrasonic, temperature, and humidity sensing.',
-    focus: 'Independent physical emergency-stop hardware interlock',
+    code: '02 / WATER & ACCESS',
+    title: 'Manual roof washing strains water and crew safety',
+    detail:
+      'Hauling water across elevated or arid installations increases operating friction and exposes technicians to pitched-array hazards.',
   },
   {
-    code: 'ROBO-03',
-    title: 'Robotics & Automation',
-    summary:
-      'Designed for controlled horizontal traversal across photovoltaic rows with repeatable start, pause, resume, and home-docking cycle states.',
-    focus: 'Closed-loop carriage motion & edge sensing',
-  },
-  {
-    code: 'SYS-04',
-    title: 'Software & Connected Systems',
-    summary:
-      'Structured telemetry normalization (Canonical Schema v1), stale-packet lockouts (>5 min), and web-based fleet monitoring across customer and partner portals.',
-    focus: 'Operational Digital Twin & command auditability',
+    code: '03 / FRAME-SAFE LOAD',
+    title: 'Perimeter-rail support keeps load off solar glass',
+    detail:
+      'SCR Alpha A1 rides the extruded aluminum module borders via dual polyurethane rollers rather than resting weight on glass cells.',
   },
 ];
 
 export const WORKFLOW_STEPS = [
   {
     step: '01',
-    phase: 'Site & Surface Fit',
+    phase: 'Perimeter Engagement',
     status: 'Validated Concept',
     detail:
-      'Photovoltaic panel dimensions, tilt angle, and perimeter rail spacing determine gantry span and mounting setup.',
+      'Upper and lower articulated roller bogies align onto module aluminum rails sized to the site array span.',
   },
   {
     step: '02',
     phase: 'Dry-Sweep Traversal',
     status: 'Prototype Tested',
     detail:
-      'Edge rollers ride the aluminum module perimeter while a rotating helical microfiber brush sweeps dust downward without water.',
+      'A rotating helical microfiber brush sweeps dry surface dust downward across photovoltaic cells with zero wash water.',
   },
   {
     step: '03',
-    phase: 'Onboard Solar Recharge',
-    status: 'Planned Integration',
-    detail:
-      'An auxiliary photovoltaic deck mounted along the top spine is designed to keep onboard battery reserves replenished between cycles.',
-  },
-  {
-    step: '04',
     phase: 'Telemetry & Safe Stop',
     status: 'In Active R&D',
     detail:
-      'Sensor packets report machine state to the cloud platform while hardware interlocks and stale-telemetry lockouts protect field operations.',
+      'Sensors stream status packets while >5 min stale-telemetry lockouts and a physical E-stop protect field operation.',
+  },
+  {
+    step: '04',
+    phase: 'Auxiliary PV Recharge',
+    status: 'Planned Integration',
+    detail:
+      'An onboard solar spine deck is designed to replenish battery reserves between scheduled cleaning cycles.',
   },
 ];
 
@@ -86,21 +69,38 @@ export const PLANNED_ITEMS = [
   'Finalized SCR Alpha A1 manufacturing BOM, CAD release, and site pricing',
 ];
 
-export const RND_TRACKS = [
+export const TECH_STACK_LAYERS = [
   {
-    track: 'TRACK 01 · HARDWARE',
-    title: 'Microcontroller & Actuation Loop',
-    detail: 'Transitioning open-loop ESP8266 brush actuation to authenticated telemetry and calibrated rail traversal.',
+    layer: '01 · MECHANICS',
+    title: '6063 Aluminum Gantry & Helical Sweep',
+    status: 'Prototype Tested',
+    statusKey: 'online',
+    detail:
+      'Lightweight perimeter-supported frame and microfiber dry-sweep roller validated physically on the SCR-001 test rig.',
   },
   {
-    track: 'TRACK 02 · TELEMETRY',
-    title: 'Zero-Fabrication Data Integrity',
-    detail: 'Missing sensor readings remain null; stale hardware states freeze operator controls automatically.',
+    layer: '02 · EMBEDDED',
+    title: 'ESP8266 Prototype → ESP32-S3 Control',
+    status: 'Active R&D',
+    statusKey: 'pending',
+    detail:
+      'Ultrasonic distance, DHT22 environmental sensing, PWM actuation, and independent physical emergency-stop interlock.',
   },
   {
-    track: 'TRACK 03 · SIMULATION',
-    title: '1 Hz Virtual Digital Twin',
-    detail: 'Deterministic synthetic packets validate command lifecycles (Pending → Executed) before field rollout.',
+    layer: '03 · TELEMETRY',
+    title: 'Canonical Schema v1 & Stale Lockouts',
+    status: 'Software Validated',
+    statusKey: 'online',
+    detail:
+      'Zero-fabrication contract where missing sensor readings remain null and stale links (>5 min) freeze operator commands.',
+  },
+  {
+    layer: '04 · DIGITAL TWIN',
+    title: '1 Hz Simulation & Fleet Visibility',
+    status: 'Platform Active',
+    statusKey: 'online',
+    detail:
+      'Deterministic command-lifecycle simulator and web portals uniting field serviceability with transparent diagnostics.',
   },
 ];
 
@@ -108,17 +108,16 @@ export const PHILOSOPHY_PILLARS = [
   {
     number: '01',
     title: 'Honesty before hype',
-    body: 'We distinguish working prototypes from planned features so partners and site owners always know what is proven.',
+    body: 'We distinguish working prototypes from planned features so partners always know what is proven.',
   },
   {
     number: '02',
     title: 'Field-grounded testing',
-    body: 'Every mechanical rail, brush material, and telemetry contract is evaluated against real dust, heat, and rooftop constraints.',
+    body: 'Every rail, brush, and telemetry contract is evaluated against real dust, heat, and rooftop constraints.',
   },
   {
     number: '03',
     title: 'Maintainable by design',
-    body: 'Modular aluminum framing and clear diagnostic software ensure technicians can inspect, service, and trust the machine.',
+    body: 'Modular aluminum framing and clear diagnostics let technicians inspect, service, and trust the machine.',
   },
 ];
-

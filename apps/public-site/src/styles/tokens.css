@@ -1,21 +1,22 @@
 /**
  * Sasya Innovations Public Site — Design Tokens
- * Single source of truth for colour, typography, spacing, radius, elevation, and motion.
+ * Single source of truth for colour, typography, spacing, industrial radii, elevation, and motion.
  */
 
 :root {
   /* ── Brand & Surface Palette ─────────────────────────────────────────────── */
-  --color-navy:            #101F30; /* Deep Navy — cinematic & footer surfaces */
-  --color-steel:           #243D58; /* Steel Blue — elevated dark surfaces & borders */
+  --color-navy:            #101F30; /* Deep Navy — cinematic stages, engineering bands, footer */
+  --color-navy-deep:       #0A1522; /* Obsidian Navy — WebGL stage recess & diagram wells */
+  --color-steel:           #243D58; /* Steel Blue — elevated dark surfaces & instrument rails */
   --color-steel-hover:     #2E4C6D;
-  --color-green:           #4CA83D; /* Sasya Green — primary brand accent & dark-mode highlights */
-  --color-green-accessible:#357D29; /* WCAG AA green for white-text buttons & light-bg text links */
+  --color-green:           #4CA83D; /* Sasya Green — brand accent & active indicators */
+  --color-green-accessible:#357D29; /* WCAG AA green for white-text buttons & light-bg links */
   --color-green-dark:      #2C6922; /* Hover state for accessible green */
-  --color-soft-green:      #A7D88E; /* Soft Green — dark-surface eyebrows, indicators, telemetry */
+  --color-soft-green:      #A7D88E; /* Soft Green — dark-surface eyebrows, telemetry & highlights */
   --color-soft-green-tint: #EEF6EA; /* Subtle tinted surface on light backgrounds */
-  --color-cream:           #F5F0E8; /* Warm Cream — editorial readable content sections */
+  --color-cream:           #F5F0E8; /* Warm Cream — editorial content sections */
   --color-cream-subtle:    #FAF7F2;
-  --color-white:           #FFFFFF; /* Pure White — crisp cards & alternating sections */
+  --color-white:           #FFFFFF; /* Pure White — crisp engineering contrast surfaces */
 
   /* ── Ink & Contrast Tokens ───────────────────────────────────────────────── */
   --ink-primary:           #101F30; /* Headings & primary copy on light */
@@ -24,10 +25,10 @@
   --ink-on-dark:           #F4F7FA; /* Primary copy on Deep Navy / Steel Blue */
   --ink-on-dark-muted:     #B6C6D6; /* Secondary copy on dark (>= 7:1 on #101F30) */
 
-  /* ── Borders & Hairlines ─────────────────────────────────────────────────── */
-  --border-light:          #E2DCD2; /* Warm hairline on cream & white */
-  --border-subtle:         #E6E9EE;
-  --border-dark:           #2D4966; /* Crisp divider on Deep Navy */
+  /* ── Borders & Architectural Hairlines ───────────────────────────────────── */
+  --border-light:          #DFD8CC; /* Warm architectural hairline on cream & white */
+  --border-subtle:         #E5E9EF;
+  --border-dark:           #2A4562; /* Crisp hairline divider on Deep Navy */
   --border-focus:          #4CA83D;
 
   /* ── Semantic Status Colours ─────────────────────────────────────────────── */
@@ -44,23 +45,23 @@
   --font-sans:             'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono:             'JetBrains Mono', 'Consolas', monospace;
 
-  --text-hero:             clamp(2.35rem, 5vw, 4.15rem);
-  --text-section:          clamp(1.7rem, 3.1vw, 2.55rem);
+  --text-hero:             clamp(2.45rem, 5.2vw, 4.35rem);
+  --text-section:          clamp(1.75rem, 3.2vw, 2.75rem);
   --text-subheading:       clamp(1.2rem, 1.8vw, 1.5rem);
-  --text-card-title:       1.1875rem;
-  --text-lead:             clamp(1.05rem, 1.35vw, 1.1875rem);
+  --text-card-title:       1.15rem;
+  --text-lead:             clamp(1.04rem, 1.3vw, 1.1875rem);
   --text-body:             1rem;
   --text-sm:               0.875rem;
   --text-label:            0.75rem;
 
-  --lh-hero:               1.06;
-  --lh-heading:            1.15;
-  --lh-snug:               1.32;
-  --lh-body:               1.65;
+  --lh-hero:               1.03;
+  --lh-heading:            1.12;
+  --lh-snug:               1.3;
+  --lh-body:               1.62;
 
-  --tracking-hero:         -0.035em;
-  --tracking-heading:      -0.025em;
-  --tracking-label:        0.12em;
+  --tracking-hero:         -0.04em;
+  --tracking-heading:      -0.03em;
+  --tracking-label:        0.13em;
 
   /* ── Spacing Scale (4px / 8px industrial grid) ───────────────────────────── */
   --space-1:               0.25rem;  /* 4px */
@@ -76,31 +77,30 @@
   --space-11:              7rem;     /* 112px */
 
   /* ── Layout & Containers ─────────────────────────────────────────────────── */
-  --container-max:         1200px;
-  --container-narrow:      820px;
-  --gutter-x:              clamp(1.25rem, 4vw, 2.5rem);
-  --header-height:         76px;
+  --container-max:         1220px;
+  --container-narrow:      840px;
+  --gutter-x:              clamp(1.25rem, 4vw, 2.75rem);
+  --header-height:         74px;
 
-  /* ── Controlled Radii ────────────────────────────────────────────────────── */
-  --radius-xs:             4px;
-  --radius-sm:             6px;
-  --radius-md:             10px;
-  --radius-lg:             14px;
+  /* ── Machined Industrial Radii (Tighter precision tolerances) ─────────────── */
+  --radius-xs:             2px;
+  --radius-sm:             4px;
+  --radius-md:             6px;
+  --radius-lg:             8px;
   --radius-pill:           999px;
 
-  /* ── Subtle Shadows (no heavy blur/neon) ─────────────────────────────────── */
-  --shadow-xs:             0 1px 2px rgba(16, 31, 48, 0.05);
-  --shadow-sm:             0 2px 8px rgba(16, 31, 48, 0.06);
-  --shadow-md:             0 8px 24px rgba(16, 31, 48, 0.08);
-  --shadow-lg:             0 14px 36px rgba(16, 31, 48, 0.11);
+  /* ── Subtle Shadows ──────────────────────────────────────────────────────── */
+  --shadow-xs:             0 1px 2px rgba(10, 21, 34, 0.05);
+  --shadow-sm:             0 2px 8px rgba(10, 21, 34, 0.06);
+  --shadow-md:             0 8px 24px rgba(10, 21, 34, 0.09);
+  --shadow-lg:             0 18px 42px rgba(10, 21, 34, 0.16);
 
   /* ── Motion & Z-Index ────────────────────────────────────────────────────── */
   --ease-standard:         cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast:         160ms;
-  --duration-base:         240ms;
-  --duration-slow:         360ms;
+  --duration-base:         260ms;
+  --duration-slow:         420ms;
 
   --z-header:              40;
   --z-drawer:              100;
 }
-

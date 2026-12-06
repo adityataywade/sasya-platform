@@ -51,6 +51,33 @@
   overflow-wrap: anywhere;
 }
 
+.contact-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.contact-copy-btn {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-steel);
+  color: var(--color-soft-green);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.contact-copy-btn:hover {
+  border-color: var(--color-soft-green);
+  background-color: var(--color-steel-hover);
+}
+
 .contact-channel-item a {
   text-decoration: underline;
   text-decoration-color: var(--border-dark);

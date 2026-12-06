@@ -64,7 +64,7 @@ export function renderAboutPage() {
               title: 'Direction built for longevity.',
             })}
           </div>
-          <div class="mission-vision-grid" id="about-mv-title">
+          <div class="mission-vision-split" id="about-mv-title">
             <article class="mission-panel" data-reveal>
               ${renderEyebrow('Our Mission')}
               <h3 class="heading-card">Make solar-care robotics understandable and field-ready.</h3>
@@ -121,10 +121,11 @@ export function renderAboutPage() {
             })}
           </div>
 
-          <div class="journey-timeline" id="about-journey-title">
+          <div class="journey-rail" id="about-journey-title">
             ${ABOUT_JOURNEY.map(
               (item) => `
-              <article class="journey-row" data-reveal>
+              <article class="journey-rail-item" data-reveal>
+                <span class="journey-rail-node ${item.statusKey === 'online' ? 'is-active' : ''}" aria-hidden="true"></span>
                 <div class="journey-stage">
                   <span class="journey-stage-code">${escapeHtml(item.stage)}</span>
                   ${renderStatusLabel(item.statusKey, item.statusLabel, { dark: true })}

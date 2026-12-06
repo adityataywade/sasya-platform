@@ -9,8 +9,16 @@ import { getSasyaLogoSVG, ICONS } from '../tokens.js';
  * @param {string} options.currentPage - Active page identifier
  * @param {Array<{label:string, href:string, id:string}>} options.navItems
  * @param {string} [options.logoHref='/']
+ * @param {string} [options.logoSrc=''] - Optional raster/vector brand logo path
+ * @param {string} [options.logoAlt='Sasya Innovations']
  */
-export function createHeader({ currentPage = '', navItems = [], logoHref = '/' } = {}) {
+export function createHeader({
+  currentPage = '',
+  navItems = [],
+  logoHref = '/',
+  logoSrc = '',
+  logoAlt = 'Sasya Innovations',
+} = {}) {
   const header = document.createElement('header');
   header.className = 'site-header';
   header.id = 'site-header';
@@ -25,11 +33,14 @@ export function createHeader({ currentPage = '', navItems = [], logoHref = '/' }
   ];
 
   const links = navItems.length > 0 ? navItems : defaultNav;
+  const logoMark = logoSrc
+    ? `<img src="${logoSrc}" alt="${logoAlt}" class="brand-logo-image" width="42" height="42" />`
+    : getSasyaLogoSVG(42);
 
   header.innerHTML = `
     <div class="header-inner">
       <a href="${logoHref}" class="header-logo" id="header-logo" aria-label="Sasya Innovations Home">
-        ${getSasyaLogoSVG(42)}
+        ${logoMark}
         <div class="header-logo-text">
           <span class="header-logo-brand"><span class="logo-green">Sasya</span> Innovations</span>
           <span class="header-logo-tagline">Smartly <em>Made</em>, With <em>Love</em></span>

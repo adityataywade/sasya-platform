@@ -9,24 +9,32 @@ export const BRAND = {
   motto: 'Build with Curiosity. Engineered with purpose.',
 
   colors: {
-    // Primary palette — from reference screenshots
+    // Primary palette — Sasya Innovations brand & public design system
+    deepNavy: '#101F30',
     navyDark: '#0f1f33',
     navy: '#1a2e44',
     navyLight: '#243d58',
-    green: '#4ca83d',
+    steelBlue: '#243D58',
+    green: '#4CA83D',
     greenDark: '#3d8a31',
+    greenAccessible: '#357D29',
     greenLight: '#5cc44d',
     greenAccent: '#6bbf59',
+    softGreen: '#A7D88E',
 
     // Backgrounds
+    warmCream: '#F5F0E8',
     cream: '#f5f0e8',
     creamLight: '#faf7f2',
+    creamSubtle: '#FAF7F2',
     white: '#ffffff',
 
     // Text
     textPrimary: '#1a2e44',
     textSecondary: '#4a5568',
     textMuted: '#718096',
+    inkMutedLight: '#5A6D82',
+    inkMutedDark: '#B6C6D6',
     textLight: '#a0aec0',
     textWhite: '#ffffff',
 

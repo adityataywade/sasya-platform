@@ -20,6 +20,18 @@ export const CANONICAL_SCHEMA_VERSION = 1;
 export const STALE_THRESHOLD_MS = STALE_TELEMETRY_THRESHOLD_MS; // 5 minutes
 
 /**
+ * Returns the first value that is not undefined, null, or empty string.
+ */
+function pickFirstPresent(...values) {
+  for (const val of values) {
+    if (val !== undefined && val !== null && (typeof val !== 'string' || val.trim() !== '')) {
+      return val;
+    }
+  }
+  return undefined;
+}
+
+/**
  * Validates a numeric measurement within expected physical boundaries.
  * Returns valid number or null if undefined, null, NaN, or out of range.
  */
@@ -93,6 +105,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
       operation: {
         state: effectiveState,
         rawStatus: null,
+        reportedStatus: null,
         cycleId: null,
         direction: null,
         isOperating: false,
@@ -126,6 +139,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
         running: null,
         pwm: null,
         state: null,
+        pumpOn: null,
       },
       diagnostics: {
         rawSource: 'none',
@@ -169,7 +183,14 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
     }
   }
 
-  const rawStatus = (raw.status || robot?.status || '').toLowerCase();
+  const reportedStatusInput = pickFirstPresent(raw.status, raw.state);
+  const reportedStatus = typeof reportedStatusInput === 'string'
+    ? reportedStatusInput.toLowerCase().trim()
+    : null;
+  const rawStatusInput = pickFirstPresent(reportedStatus, robot?.status);
+  const rawStatus = typeof rawStatusInput === 'string'
+    ? rawStatusInput.toLowerCase().trim()
+    : '';
   if (rawStatus === 'offline') {
     connectivityStatus = 'offline';
     isLive = false;
@@ -245,7 +266,13 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
   const hazardIdentified = Boolean(emergencyStopActive === true || obstacleDetected === true);
 
   // 5. Sensor Measurements (Missing values remain null, never 0)
-  const temperatureC = sanitizeNumber(raw.panelTemperatureC ?? raw.temperatureC ?? raw.temperature_c, -20, 80, warnings, 'temperatureC');
+  const rawTemperature = pickFirstPresent(
+    raw.temperatureC,
+    raw.panelTemperatureC,
+    raw.temperature,
+    raw.temperature_c
+  );
+  const temperatureC = sanitizeNumber(rawTemperature, -20, 80, warnings, 'temperatureC');
   const humidityPercent = sanitizeNumber(raw.ambientHumidityPercent ?? raw.humidityPercent ?? raw.humidity_percent, 0, 100, warnings, 'humidityPercent');
   const distanceCm = sanitizeNumber(raw.distanceCm ?? raw.distance_cm, 0, 500, warnings, 'distanceCm');
   const vibrationLevel = sanitizeNumber(raw.vibrationLevel, 0, 1000, warnings, 'vibrationLevel');
@@ -256,6 +283,14 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
   const rawMotorRunning = raw.motors?.running ?? raw.motor_running;
   if (typeof rawMotorRunning === 'boolean') {
     motorRunning = rawMotorRunning;
+  }
+
+  let pumpOn = null;
+  const rawPumpOn = pickFirstPresent(raw.motors?.pumpOn, raw.pump);
+  if (typeof rawPumpOn === 'boolean') {
+    pumpOn = rawPumpOn;
+  } else if (rawPumpOn !== undefined) {
+    warnings.push('motors.pumpOn: non-boolean value discarded');
   }
 
   const motorPwm = sanitizeNumber(raw.motors?.pwm ?? raw.motor_pwm, 0, 255, warnings, 'motorPwm');
@@ -269,7 +304,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
     timestamp,
     status: rawStatus,
     safety: { emergencyStopActive },
-  });
+  }, null, now);
   const stateDisplay = formatMachineStateDisplay(machineState);
   const isOperating = machineState === ROBOT_MACHINE_STATES.RUNNING;
 
@@ -292,6 +327,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
     operation: {
       state: machineState,
       rawStatus,
+      reportedStatus,
       cycleId: raw.cycleId || null,
       direction: validatedDirection,
       isOperating,
@@ -328,6 +364,7 @@ export function normalizeTelemetryPayload(raw, robot = null, now = Date.now()) {
       running: motorRunning,
       pwm: motorPwm,
       state: motorState,
+      pumpOn,
     },
     diagnostics: {
       rawSource,

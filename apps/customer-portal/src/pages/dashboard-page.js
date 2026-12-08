@@ -2,9 +2,12 @@ import { escapeHtml } from '../utils/html.js';
 import {
   ageLabel,
   customerGreetingName,
+  displayTelemetryMetric,
   formatDate,
   formatConnectionState,
   formatOperationState,
+  formatPumpStatus,
+  resolveDisplayOperationStatus,
   timeGreeting,
 } from '../utils/format.js';
 import { normalizeRobotEvent } from '../services/activity-service.js';
@@ -32,10 +35,10 @@ export function renderDashboard({
   const primaryTelemetry = telemetryByRobot[primaryRobot.id];
   const primaryConnection = formatConnectionState(primaryTelemetry);
   const fresh = primaryConnection.isOnline;
-  const effectiveStatus = fresh
-    ? primaryTelemetry?.operation?.state || primaryTelemetry?.status || primaryRobot.status
-    : 'offline';
+  const effectiveStatus = resolveDisplayOperationStatus(primaryTelemetry, primaryRobot, primaryConnection);
   const opState = formatOperationState(effectiveStatus);
+  const primaryTemperatureC = primaryTelemetry?.sensors?.temperatureC ?? primaryTelemetry?.temperatureC;
+  const primaryPumpOn = primaryTelemetry?.motors?.pumpOn;
   const emergencyStop = primaryTelemetry?.safety?.emergencyStopActive;
   const obstacle = primaryTelemetry?.safety?.obstacleDetected ?? primaryTelemetry?.obstacleDetected;
   const safetyChecksConfirmed = robots.every((robot) => {
@@ -325,6 +328,48 @@ export function renderDashboard({
             <strong class="metric-tile-value">Panel cleaning brush</strong>
             <span class="metric-tile-context">Designed for solar panels</span>
           </div>
+
+          <!-- Tile 5: Array Temperature -->
+          <div class="card metric-tile">
+            <div class="metric-tile-header">
+              <span class="metric-tile-label">Temperature</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tile-icon" aria-hidden="true">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+              </svg>
+            </div>
+            <strong class="metric-tile-value">
+              ${escapeHtml(displayTelemetryMetric(primaryTemperatureC, ' °C'))}
+            </strong>
+            <span class="metric-tile-context">
+              ${
+                primaryTemperatureC != null
+                  ? 'Reported temperature'
+                  : 'The robot has not reported this yet'
+              }
+            </span>
+          </div>
+
+          <!-- Tile 6: Water Pump Status -->
+          <div class="card metric-tile">
+            <div class="metric-tile-header">
+              <span class="metric-tile-label">Pump status</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tile-icon" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+              </svg>
+            </div>
+            <strong class="metric-tile-value">
+              ${escapeHtml(formatPumpStatus(primaryPumpOn))}
+            </strong>
+            <span class="metric-tile-context">
+              ${
+                primaryPumpOn === true
+                  ? 'Water pump is currently on'
+                  : primaryPumpOn === false
+                  ? 'Water pump is currently off'
+                  : 'The robot has not reported this yet'
+              }
+            </span>
+          </div>
         </div>
       </section>
 
@@ -348,9 +393,8 @@ export function renderDashboard({
               ${robots
                 .map((r) => {
                   const rTelem = telemetryByRobot[r.id];
-                  const rFresh = formatConnectionState(rTelem).isOnline;
-                  const rRaw = rTelem?.operation?.state || rTelem?.status || r.status || 'unknown';
-                  const rStatus = rFresh ? rRaw : 'offline';
+                  const rConn = formatConnectionState(rTelem);
+                  const rStatus = resolveDisplayOperationStatus(rTelem, r, rConn);
                   const rOp = formatOperationState(rStatus);
 
                   return `

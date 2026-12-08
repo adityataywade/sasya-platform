@@ -77,6 +77,28 @@ export function formatOperationState(rawStatus) {
         badgeClass: 'status-running',
         isOperating: true,
       };
+    case 'moving_forward':
+      return {
+        label: 'Moving Forward',
+        description: 'The robot is moving forward across the solar panels.',
+        badgeClass: 'status-running',
+        isOperating: true,
+      };
+    case 'moving_backward':
+    case 'moving_reverse':
+      return {
+        label: 'Moving Reverse',
+        description: 'The robot is moving in reverse across the solar panels.',
+        badgeClass: 'status-running',
+        isOperating: true,
+      };
+    case 'moving':
+      return {
+        label: 'Moving',
+        description: 'The robot is moving across the solar panels.',
+        badgeClass: 'status-running',
+        isOperating: true,
+      };
     case 'paused':
       return {
         label: 'Paused',
@@ -84,11 +106,25 @@ export function formatOperationState(rawStatus) {
         badgeClass: 'status-paused',
         isOperating: false,
       };
+    case 'stopped':
+      return {
+        label: 'Stopped',
+        description: 'The robot is stopped.',
+        badgeClass: 'status-idle',
+        isOperating: false,
+      };
     case 'idle':
       return {
         label: 'Ready',
         description: 'Waiting for the next scheduled cleaning.',
         badgeClass: 'status-idle',
+        isOperating: false,
+      };
+    case 'fault':
+      return {
+        label: 'Needs attention',
+        description: 'The robot reported a fault condition.',
+        badgeClass: 'status-offline',
         isOperating: false,
       };
     case 'completed':
@@ -134,7 +170,7 @@ export function formatConnectionState(telemetry, now = Date.now()) {
     };
   }
 
-  const reportedStatus = String(telemetry.connectivity?.status || telemetry.status || '').toLowerCase();
+  const reportedStatus = String(telemetry.connectivity?.status || telemetry.status || telemetry.state || '').toLowerCase();
   if (reportedStatus === 'offline') {
     return {
       state: 'offline',
@@ -173,4 +209,34 @@ export function displayTelemetryMetric(value, unit = '', emptyLabel = 'Not repor
     return emptyLabel;
   }
   return `${value}${unit}`;
+}
+
+export function formatPumpStatus(pumpOn) {
+  if (pumpOn === true) return 'ON';
+  if (pumpOn === false) return 'OFF';
+  return 'Not reported';
+}
+
+export function resolveDisplayOperationStatus(telemetry, robot = null, conn = null) {
+  const connection = conn || formatConnectionState(telemetry);
+  if (!telemetry) return 'offline';
+  if (connection.isStale) return 'offline';
+
+  const machineState = telemetry?.operation?.state;
+  if (
+    connection.isOnline &&
+    (machineState === 'fault' || machineState === 'maintenance' || machineState === 'offline')
+  ) {
+    return machineState;
+  }
+
+  if (connection.isOnline) {
+    return telemetry?.operation?.reportedStatus || machineState || telemetry?.status || robot?.status || 'unknown';
+  }
+
+  if (telemetry?.operation?.reportedStatus) {
+    return telemetry.operation.reportedStatus;
+  }
+
+  return 'offline';
 }

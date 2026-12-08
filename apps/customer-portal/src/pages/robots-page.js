@@ -4,6 +4,8 @@ import {
   displayTelemetryMetric,
   formatConnectionState,
   formatOperationState,
+  formatPumpStatus,
+  resolveDisplayOperationStatus,
 } from '../utils/format.js';
 
 export function renderRobots(robots = [], telemetryByRobot = {}) {
@@ -47,7 +49,7 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
               const telemetry = telemetryByRobot[robot.id];
               const conn = formatConnectionState(telemetry);
               const op = formatOperationState(
-                conn.isOnline ? telemetry?.operation?.state || telemetry?.status || robot.status : 'offline'
+                resolveDisplayOperationStatus(telemetry, robot, conn)
               );
               const siteName = robot.installationSite || robot.siteName || 'Installation site pending registration';
               const lastSeen = ageLabel(telemetry?.timestamp);
@@ -100,7 +102,11 @@ export function renderRobots(robots = [], telemetryByRobot = {}) {
                     </div>
                     <div class="fleet-mini-metric">
                       <span class="mini-label">Panel temperature</span>
-                      <strong>${displayTelemetryMetric(telemetry?.temperatureC, '°C', 'Not reported')}</strong>
+                      <strong>${displayTelemetryMetric(telemetry?.sensors?.temperatureC ?? telemetry?.temperatureC, ' °C', 'Not reported')}</strong>
+                    </div>
+                    <div class="fleet-mini-metric">
+                      <span class="mini-label">Pump</span>
+                      <strong>${escapeHtml(formatPumpStatus(telemetry?.motors?.pumpOn))}</strong>
                     </div>
                     <div class="fleet-mini-metric">
                       <span class="mini-label">Last Signal</span>

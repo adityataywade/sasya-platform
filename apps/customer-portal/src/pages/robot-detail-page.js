@@ -5,6 +5,8 @@ import {
   formatConnectionState,
   formatDate,
   formatOperationState,
+  formatPumpStatus,
+  resolveDisplayOperationStatus,
 } from '../utils/format.js';
 import { renderRobotMotion } from '../components/robot-motion-view.js';
 import { renderControlPanel } from '../components/control-panel.js';
@@ -52,7 +54,7 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
 
   const conn = formatConnectionState(telemetry);
   const op = formatOperationState(
-    conn.isOnline ? telemetry?.operation?.state || telemetry?.status || robot.status : 'offline'
+    resolveDisplayOperationStatus(telemetry, robot, conn)
   );
   const siteName = robot.installationSite || robot.siteName || 'Registered Solar Site';
   const lastReportAge = ageLabel(telemetry?.timestamp);
@@ -335,6 +337,18 @@ export function renderRobotDetail(robot, telemetry, events = [], user = null) {
           </div>
           <strong class="tech-card-value">${telemetry?.motors?.running === true ? 'Running' : telemetry?.motors?.running === false ? 'Stopped' : 'Not reported'}</strong>
           <span class="tech-card-desc">Current drive status</span>
+        </div>
+
+        <!-- 5. Water Pump Status -->
+        <div class="tech-metric-card">
+          <div class="tech-card-header">
+            <span class="tech-card-label">Pump status</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </div>
+          <strong class="tech-card-value">${escapeHtml(formatPumpStatus(telemetry?.motors?.pumpOn))}</strong>
+          <span class="tech-card-desc">${telemetry?.motors?.pumpOn === true ? 'Water pump is currently on' : telemetry?.motors?.pumpOn === false ? 'Water pump is currently off' : 'Reported pump state'}</span>
         </div>
 
         <!-- 5. Array Travel Position -->

@@ -1,4 +1,4 @@
-import { ageLabel, formatDate, isFresh } from '../utils/format.js';
+import { ageLabel, formatDate, isFresh, resolveDisplayOperationStatus } from '../utils/format.js';
 import { escapeHtml } from '../utils/html.js';
 
 /**
@@ -119,11 +119,20 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
   const isProtoView = activeView === 'proto' || activeView === 'prototype';
   const posData = validatePositionTelemetry(telemetry);
   const fresh = telemetry?.connectivity?.isLive ?? isFresh(telemetry?.timestamp);
-  const rawStatus = (telemetry?.operation?.state || telemetry?.status || robot?.status || 'unknown').toLowerCase();
-  const isOnline = fresh && rawStatus !== 'offline';
-  const isCleaning = isOnline && (rawStatus === 'cleaning' || rawStatus === 'running');
+  const reportedStatus = telemetry?.operation?.reportedStatus || null;
   const isStale = telemetry?.connectivity?.isStale ?? (!fresh && telemetry?.timestamp !== null && telemetry?.timestamp !== undefined);
-  const isOffline = telemetry?.connectivity?.status === 'offline' || (!telemetry || rawStatus === 'offline' || telemetry?.timestamp === null);
+  const rawStatus = resolveDisplayOperationStatus(telemetry, robot).toLowerCase();
+  const hasReportedActivity = !isStale && Boolean(reportedStatus) && reportedStatus !== 'offline';
+  const isOnline = (fresh || hasReportedActivity) && rawStatus !== 'offline';
+  const isCleaning = isOnline && (
+    rawStatus === 'cleaning' ||
+    rawStatus === 'running' ||
+    rawStatus === 'moving_forward' ||
+    rawStatus === 'moving_backward' ||
+    rawStatus === 'moving_reverse' ||
+    rawStatus === 'moving'
+  );
+  const isOffline = telemetry?.connectivity?.status === 'offline' || (!telemetry || rawStatus === 'offline' || (!fresh && !hasReportedActivity && telemetry?.timestamp === null));
   const isEStop = telemetry?.safety?.emergencyStopActive === true || telemetry?.emergencyStopActive === true;
   const isObstacle = telemetry?.safety?.obstacleDetected === true || telemetry?.obstacleDetected === true;
 
@@ -171,15 +180,20 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
     statusBadgeClass = 'badge-status-offline';
     statusBadgeLabel = 'Offline';
   } else if (isCleaning) {
-    stateTitle = 'Cleaning in progress';
+    stateTitle = rawStatus === 'moving_forward' ? 'Moving forward' : rawStatus === 'moving_reverse' || rawStatus === 'moving_backward' ? 'Moving reverse' : 'Cleaning in progress';
     stateSubtitle = 'The robot is moving across the solar panels.';
     statusBadgeClass = 'badge-status-cleaning';
-    statusBadgeLabel = 'Cleaning';
+    statusBadgeLabel = rawStatus === 'moving_forward' ? 'Moving Forward' : rawStatus === 'moving_reverse' || rawStatus === 'moving_backward' ? 'Moving Reverse' : 'Cleaning';
   } else if (rawStatus === 'paused') {
     stateTitle = 'Cleaning paused';
     stateSubtitle = 'The robot has paused its cleaning run.';
     statusBadgeClass = 'badge-status-idle';
     statusBadgeLabel = 'Paused';
+  } else if (rawStatus === 'stopped') {
+    stateTitle = 'Robot stopped';
+    stateSubtitle = 'The robot is stopped.';
+    statusBadgeClass = 'badge-status-idle';
+    statusBadgeLabel = 'Stopped';
   } else if (rawStatus === 'idle') {
     stateTitle = 'Waiting for scheduled cleaning';
     stateSubtitle = 'The robot is not currently cleaning.';
@@ -630,7 +644,7 @@ export function renderRobotMotion(telemetry, robot = {}, options = {}) {
           <div class="vis-metric-item">
             <span class="vis-metric-label">Telemetry Signal</span>
             <strong class="vis-metric-value ${fresh ? 'status-text-good' : 'status-text-delayed'}">
-              ${fresh ? 'RTDB Live' : isStale ? 'Signal Delayed' : 'Disconnected'}
+              ${fresh ? 'RTDB Live' : isStale ? 'Signal Delayed' : hasReportedActivity ? 'Timestamp not reported' : 'Disconnected'}
             </strong>
             <small class="vis-metric-sub">
               ${fresh ? 'Continuous packet sync' : formatDate(telemetry?.timestamp) || 'No packets received'}

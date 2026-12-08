@@ -15,6 +15,7 @@ export const ROBOT_MACHINE_STATES = {
   PAUSED: 'paused',
   RESUMING: 'resuming',
   STOPPING: 'stopping',
+  STOPPED: 'stopped',
   COMPLETED: 'completed',
   FAULT: 'fault',
   MAINTENANCE: 'maintenance',
@@ -45,7 +46,7 @@ export const STALE_TELEMETRY_THRESHOLD_MS = 5 * 60 * 1000;
  * Resolves the authoritative physical machine state from verified telemetry and robot metadata.
  * Does NOT treat client visual states as verified machine states.
  */
-export function resolveMachineState(robot, telemetry, activeCommand = null) {
+export function resolveMachineState(robot, telemetry, activeCommand = null, now = Date.now()) {
   if (!robot && !telemetry) {
     return ROBOT_MACHINE_STATES.UNKNOWN;
   }
@@ -58,7 +59,7 @@ export function resolveMachineState(robot, telemetry, activeCommand = null) {
   }
 
   // Check telemetry freshness
-  const packetAgeMs = Date.now() - Number(telemetry.timestamp);
+  const packetAgeMs = now - Number(telemetry.timestamp);
   if (!Number.isFinite(packetAgeMs) || packetAgeMs > STALE_TELEMETRY_THRESHOLD_MS) {
     return ROBOT_MACHINE_STATES.STALE;
   }
@@ -73,7 +74,12 @@ export function resolveMachineState(robot, telemetry, activeCommand = null) {
   }
 
   // Hardware fault condition
-  const rawStatus = (telemetry.status || robot?.status || '').toLowerCase();
+  const rawStatusInput = [telemetry.status, telemetry.state, robot?.status].find(
+    (v) => v !== undefined && v !== null && (typeof v !== 'string' || v.trim() !== '')
+  );
+  const rawStatus = typeof rawStatusInput === 'string'
+    ? rawStatusInput.toLowerCase().trim()
+    : '';
   const maintenanceStatus = (telemetry.maintenanceStatus || robot?.maintenanceStatus || '').toLowerCase();
   if (rawStatus === 'fault' || rawStatus === 'error' || maintenanceStatus === 'critical') {
     return ROBOT_MACHINE_STATES.FAULT;
@@ -92,7 +98,14 @@ export function resolveMachineState(robot, telemetry, activeCommand = null) {
   }
 
   // Authoritative physical operating states
-  if (rawStatus === 'cleaning' || rawStatus === 'running') {
+  if (
+    rawStatus === 'cleaning' ||
+    rawStatus === 'running' ||
+    rawStatus === 'moving_forward' ||
+    rawStatus === 'moving_backward' ||
+    rawStatus === 'moving_reverse' ||
+    rawStatus === 'moving'
+  ) {
     return ROBOT_MACHINE_STATES.RUNNING;
   }
 
@@ -102,6 +115,10 @@ export function resolveMachineState(robot, telemetry, activeCommand = null) {
 
   if (rawStatus === 'completed') {
     return ROBOT_MACHINE_STATES.COMPLETED;
+  }
+
+  if (rawStatus === 'stopped') {
+    return ROBOT_MACHINE_STATES.STOPPED;
   }
 
   if (rawStatus === 'idle' || rawStatus === 'online') {
@@ -261,8 +278,8 @@ export function getPermittedActions({
     return result;
   }
 
-  // START: Only when machine is idle or completed
-  if ([ROBOT_MACHINE_STATES.IDLE, ROBOT_MACHINE_STATES.COMPLETED].includes(machineState)) {
+  // START: Only when machine is idle, stopped, or completed
+  if ([ROBOT_MACHINE_STATES.IDLE, ROBOT_MACHINE_STATES.COMPLETED, ROBOT_MACHINE_STATES.STOPPED].includes(machineState)) {
     result.canStart = true;
   } else {
     result.reasons.start = `Start is only available when the machine is idle or ready (current state: ${machineState}).`;
@@ -309,6 +326,8 @@ export function formatMachineStateDisplay(state) {
       return { label: 'Resuming Run…', badgeClass: 'badge-status-delayed', tone: 'info' };
     case ROBOT_MACHINE_STATES.STOPPING:
       return { label: 'Stopping Run…', badgeClass: 'badge-status-danger', tone: 'warning' };
+    case ROBOT_MACHINE_STATES.STOPPED:
+      return { label: 'Stopped', badgeClass: 'badge-status-idle', tone: 'neutral' };
     case ROBOT_MACHINE_STATES.IDLE:
       return { label: 'Ready', badgeClass: 'badge-status-idle', tone: 'neutral' };
     case ROBOT_MACHINE_STATES.COMPLETED:
